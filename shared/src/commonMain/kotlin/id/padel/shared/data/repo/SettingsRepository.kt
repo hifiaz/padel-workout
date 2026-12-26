@@ -33,9 +33,18 @@ class SettingsRepository(private val repo: WorkoutRepository) {
 
     private val languageFlow = MutableStateFlow(AppLanguage.fromCode(repo.getSetting(KEY_LANGUAGE)))
     private val levelFlow = MutableStateFlow(PlayerLevel.fromId(repo.getSetting(KEY_LEVEL)))
+    private val onboardedFlow = MutableStateFlow(repo.getSetting(KEY_ONBOARDED) == "1")
 
     val language: StateFlow<AppLanguage> = languageFlow
     val level: StateFlow<PlayerLevel> = levelFlow
+
+    /** true setelah user menyelesaikan (atau melewati) onboarding. */
+    val onboarded: StateFlow<Boolean> = onboardedFlow
+
+    fun setOnboarded() {
+        repo.setSetting(KEY_ONBOARDED, "1")
+        onboardedFlow.value = true
+    }
 
     fun setLanguage(language: AppLanguage) {
         repo.setSetting(KEY_LANGUAGE, language.code)
@@ -50,5 +59,6 @@ class SettingsRepository(private val repo: WorkoutRepository) {
     companion object {
         const val KEY_LANGUAGE = "language"
         const val KEY_LEVEL = "level"
+        const val KEY_ONBOARDED = "onboarded"
     }
 }

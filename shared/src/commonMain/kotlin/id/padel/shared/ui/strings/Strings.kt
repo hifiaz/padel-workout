@@ -50,6 +50,29 @@ object Strings {
     val viewOnWeb: String get() = id("View on web", "Lihat di web")
 
     // Player
+    val playerTitle: String get() = id("3D Preview", "Pratinjau 3D")
+    val playerWatch: String get() = id("Watch 3D", "Tonton 3D")
+    val playerTapToWatch: String get() = id("Tap to watch 3D", "Ketuk untuk 3D")
+
+    // Onboarding
+    val onb1Title: String get() = id("600+ exercises in 3D", "600+ latihan dalam 3D")
+    val onb1Body: String get() = id(
+        "Watch correct padel-specific movement from every angle — rotate, slow it down, replay until it clicks.",
+        "Lihat gerakan khusus padel dari segala sudut — putar, perlambat, tonton berulang sampai paham.",
+    )
+    val onb2Title: String get() = id("Programs built for padel", "Program khusus padel")
+    val onb2Body: String get() = id(
+        "Strength, rotation and injury-prevention sessions designed for what the court demands.",
+        "Sesi kekuatan, rotasi, dan pencegahan cedera yang dirancang untuk kebutuhan di lapangan.",
+    )
+    val onb3Title: String get() = id("Track your progress", "Lacak progresmu")
+    val onb3Body: String get() = id(
+        "Save custom workouts and watch your total minutes grow week after week.",
+        "Simpan latihan buatanmu dan lihat total menitmu tumbuh dari minggu ke minggu.",
+    )
+    val onbNext: String get() = id("Next", "Lanjut")
+    val onbDone: String get() = id("Start training", "Mulai latihan")
+    val onbSkip: String get() = id("Skip", "Lewati")
     val playerSpeed: String get() = id("Speed", "Kecepatan")
     val playerPlay: String get() = id("Play", "Putar")
     val playerPause: String get() = id("Pause", "Jeda")
@@ -91,6 +114,7 @@ object Strings {
     // Progress
     val progressTitle: String get() = id("Your Progress", "Progres Kamu")
     val progressEmpty: String get() = id("No workouts yet. Finish your first session!", "Belum ada latihan. Selesaikan sesi pertamamu!")
+    val progressHistoryTitle: String get() = id("History", "Riwayat")
     val progressThisWeek: String get() = id("This week", "Minggu ini")
     val progressHistory: String get() = id("History", "Riwayat")
     val progressMinutes: String get() = id("min", "mnt")
@@ -106,9 +130,6 @@ object Strings {
 
     // Misc
     val back: String get() = id("Back", "Kembali")
-    val playerTitle: String get() = id("3D Preview", "Pratinjau 3D")
-    val playerWatch: String get() = id("Watch", "Tonton")
-    val playerTapToWatch: String get() = id("Tap to watch 3D", "Ketuk untuk 3D")
     val languageSetting: String get() = id("Language", "Bahasa")
     val cancel: String get() = id("Cancel", "Batal")
     val ok: String get() = id("OK", "OK")

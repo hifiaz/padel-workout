@@ -63,10 +63,17 @@ object ProgressTab {
                     StatTile(records.size.toString(), Strings.progressWorkouts)
                     StatTile(formatMinutes(totalSeconds), Strings.progressMinutes)
                 }
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    Strings.progressHistoryTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(12.dp))
             }
 
             if (records.isEmpty()) {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     Strings.progressEmpty,
                     style = MaterialTheme.typography.bodyLarge,
@@ -77,7 +84,8 @@ object ProgressTab {
 
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
             ) {
                 items(records, key = { it.id }) { record ->
                     Column(

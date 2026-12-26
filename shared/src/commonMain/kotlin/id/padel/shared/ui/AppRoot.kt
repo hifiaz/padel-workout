@@ -1,37 +1,63 @@
 package id.padel.shared.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabNavigator
+import id.padel.shared.di.appKoin
+import id.padel.shared.data.repo.SettingsRepository
 import id.padel.shared.ui.navigation.PadelIcons
 import id.padel.shared.ui.navigation.PadelTab
 import id.padel.shared.ui.platform.LaunchedUrlWatcher
 import id.padel.shared.ui.screens.builder.BuilderTab
 import id.padel.shared.ui.screens.home.HomeTab
 import id.padel.shared.ui.screens.library.LibraryTab
+import id.padel.shared.ui.screens.onboarding.OnboardingScreen
 import id.padel.shared.ui.screens.progress.ProgressTab
 import id.padel.shared.ui.screens.programs.ProgramsTab
 import id.padel.shared.ui.strings.Strings
 
 /**
- * Root aplikasi: TabNavigator Voyager dengan 5 tab
- * (Home/Library/Programs/Progress/Builder) + NavigationBar bawah.
+ * Root aplikasi: onboarding sekali di awal, lalu TabNavigator Voyager dengan
+ * 5 tab (Home/Library/Programs/Progress/Builder) + bottom bar polos
+ * (ikon + label, tanpa pill indikator).
  */
 @Composable
 fun AppRoot() {
+    val settings = remember { appKoin().get<SettingsRepository>() }
+    val onboarded by settings.onboarded.collectAsState()
+
+    if (!onboarded) {
+        OnboardingScreen(onDone = { settings.setOnboarded() })
+        return
+    }
+
     TabNavigator(HomeTab) { navigator ->
         LaunchedUrlWatcher()
         Scaffold(
-            bottomBar = { PadelBottomBar() },
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = { PadelBottomBar(navigator) },
         ) { innerPadding ->
             // Konten tab aktif; padding Scaffold diterapkan manual.
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
@@ -41,9 +67,12 @@ fun AppRoot() {
     }
 }
 
+/**
+ * Bottom bar polos gaya Night Court: kolom ikon + label, state aktif
+ * ditandai warna bola lime + bobot teks (tanpa pill/indikator).
+ */
 @Composable
-private fun PadelBottomBar() {
-    val navigator = LocalTabNavigator.current
+private fun PadelBottomBar(navigator: cafe.adriel.voyager.navigator.tab.TabNavigator) {
     val tabs = listOf(
         PadelTab({ Strings.tabHome }, PadelIcons.Home) { HomeTab.Content() },
         PadelTab({ Strings.tabLibrary }, PadelIcons.Library) { LibraryTab.Content() },
@@ -51,20 +80,51 @@ private fun PadelBottomBar() {
         PadelTab({ Strings.tabProgress }, PadelIcons.Chart) { ProgressTab.Content() },
         PadelTab({ Strings.tabBuilder }, PadelIcons.Plus) { BuilderTab.Content() },
     )
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-        tabs.forEach { tab ->
-            val selected = navigator.current.key == tab.key
-            NavigationBarItem(
-                selected = selected,
-                onClick = { navigator.current = tab },
-                icon = { Icon(tab.iconVector, contentDescription = tab.options.title) },
-                label = { Text(tab.options.title) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-            )
+    val noRipple = remember { MutableInteractionSource() }
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        // garis "net" tipis di atas bar
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(top = 10.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            tabs.forEach { tab ->
+                val selected = navigator.current.key == tab.key
+                val tint = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clickable(
+                            interactionSource = noRipple,
+                            indication = null,
+                        ) { navigator.current = tab }
+                        .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(tab.iconVector, contentDescription = tab.options.title, tint = tint)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tab.options.title,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tint,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    )
+                }
+            }
         }
     }
 }
