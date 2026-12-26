@@ -14,8 +14,25 @@ android {
         applicationId = "id.padel.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("padel-release.jks")
+            storePassword = System.getenv("PADEL_STORE_PASSWORD") ?: "padelrelease2026"
+            keyAlias = "padel"
+            keyPassword = System.getenv("PADEL_KEY_PASSWORD") ?: "padelrelease2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
     }
 
     buildFeatures {
