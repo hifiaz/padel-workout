@@ -53,7 +53,6 @@ actual fun ThreeDPlayer(
         runCatching { library.exercises() }.getOrNull()
             ?.firstOrNull { it.id == model.id }
     }
-    android.util.Log.d("PadelPlayer", "id=${model.id} aarExercise=${aarExercise?.id} list=${runCatching { library.exercises() }.getOrNull()?.size}")
     if (aarExercise == null) {
         // Klip tidak di-bundle -> tawarkan versi web
         Box(modifier, contentAlignment = Alignment.Center) {
@@ -80,10 +79,7 @@ actual fun ThreeDPlayer(
         accent = Color(0xFF3DDC84),
         onMuscle = {},
         onFrame = {},
-        onError = {
-            android.util.Log.e("PadelPlayer", "AAR onError", it)
-            useWeb = true
-        },
+        onError = { useWeb = true },
     )
 }
 
