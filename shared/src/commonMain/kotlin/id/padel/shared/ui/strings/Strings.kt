@@ -51,6 +51,8 @@ object Strings {
 
     // Player
     val playerSpeed: String get() = id("Speed", "Kecepatan")
+    val playerPlay: String get() = id("Play", "Putar")
+    val playerPause: String get() = id("Pause", "Jeda")
     val playerModelMale: String get() = id("Male", "Pria")
     val playerModelFemale: String get() = id("Female", "Wanita")
     val showMistake: String get() = id("Show mistake", "Tunjukkan kesalahan")
