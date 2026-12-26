@@ -1,7 +1,12 @@
 package id.padel.shared.ui.player
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import android.os.Build
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import app.talktofit.exerciseplayer.ExerciseLibrary
 import app.talktofit.exerciseplayer.ExercisePlayer
 import app.talktofit.exerciseplayer.ExerciseSex
 import app.talktofit.exerciseplayer.ExerciseTheme
 import app.talktofit.exerciseplayer.Exercise
+import id.padel.shared.ui.platform.UrlPending
 
 /**
  * Pemain 3D Android: composable [ExercisePlayer] dari AAR TalktoFit.
@@ -27,6 +34,7 @@ import app.talktofit.exerciseplayer.Exercise
 actual fun ThreeDPlayer(
     model: PlayerModel,
     sex: PlayerSex,
+    playing: Boolean,
     speed: Float,
     showMistake: PlayerMistake?,
     modifier: Modifier,
@@ -45,6 +53,7 @@ actual fun ThreeDPlayer(
         runCatching { library.exercises() }.getOrNull()
             ?.firstOrNull { it.id == model.id }
     }
+    android.util.Log.d("PadelPlayer", "id=${model.id} aarExercise=${aarExercise?.id} list=${runCatching { library.exercises() }.getOrNull()?.size}")
     if (aarExercise == null) {
         // Klip tidak di-bundle -> tawarkan versi web
         Box(modifier, contentAlignment = Alignment.Center) {
@@ -61,7 +70,7 @@ actual fun ThreeDPlayer(
             PlayerSex.MALE -> ExerciseSex.MALE
             PlayerSex.FEMALE -> ExerciseSex.FEMALE
         },
-        playing = true,
+        playing = playing,
         speed = speed,
         frame = null,
         mistake = showMistake?.let { Exercise.Mistake(it.id, it.label, it.region) },
@@ -71,13 +80,43 @@ actual fun ThreeDPlayer(
         accent = Color(0xFF3DDC84),
         onMuscle = {},
         onFrame = {},
-        onError = { useWeb = true },
+        onError = {
+            android.util.Log.e("PadelPlayer", "AAR onError", it)
+            useWeb = true
+        },
     )
+}
+
+/**
+ * Android: klip 3D tersedia bila file <id>-<sex>.bin ada di assets/data.
+ * Cek berdasar nama file (murah, tanpa load klip).
+ */
+@Composable
+actual fun canPlay3d(exerciseId: String): Boolean {
+    val context = LocalContext.current
+    return remember(exerciseId) {
+        if (Build.VERSION.SDK_INT < 31) return@remember false
+        runCatching {
+            context.assets.list("data/clips")?.contains("$exerciseId-male.bin") == true ||
+                context.assets.list("data/clips")?.contains("$exerciseId-female.bin") == true
+        }.getOrDefault(false)
+    }
 }
 
 @Composable
 private fun WebPlayerFallback(model: PlayerModel, sex: PlayerSex, modifier: Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Web fallback: ${PlayerModel.webUrl(model, sex)}")
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                "Preview 3D latihan ini tersedia di web",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = {
+                UrlPending.open(PlayerModel.webUrl(model, sex))
+            }) {
+                Text("Buka di browser")
+            }
+        }
     }
 }

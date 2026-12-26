@@ -60,8 +60,8 @@ private fun PadelBottomBar() {
                 icon = { Icon(tab.iconVector, contentDescription = tab.options.title) },
                 label = { Text(tab.options.title) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.secondary,
-                    selectedTextColor = MaterialTheme.colorScheme.secondary,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                 ),
             )

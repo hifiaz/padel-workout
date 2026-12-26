@@ -19,6 +19,7 @@ import platform.WebKit.WKWebView
 actual fun ThreeDPlayer(
     model: PlayerModel,
     sex: PlayerSex,
+    playing: Boolean,
     speed: Float,
     showMistake: PlayerMistake?,
     modifier: Modifier,
@@ -34,3 +35,7 @@ actual fun ThreeDPlayer(
         modifier = modifier.fillMaxSize(),
     )
 }
+
+/** iOS selalu bisa: pemain web WKWebView. */
+@Composable
+actual fun canPlay3d(exerciseId: String): Boolean = true

@@ -106,6 +106,9 @@ object Strings {
 
     // Misc
     val back: String get() = id("Back", "Kembali")
+    val playerTitle: String get() = id("3D Preview", "Pratinjau 3D")
+    val playerWatch: String get() = id("Watch", "Tonton")
+    val playerTapToWatch: String get() = id("Tap to watch 3D", "Ketuk untuk 3D")
     val languageSetting: String get() = id("Language", "Bahasa")
     val cancel: String get() = id("Cancel", "Batal")
     val ok: String get() = id("OK", "OK")

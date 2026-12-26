@@ -10,6 +10,10 @@ plugins {
 }
 
 kotlin {
+    // Font & resource Compose (Space Grotesk untuk identitas tipografi).
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
     androidLibrary {
         namespace = "id.padel.shared"
         compileSdk {
@@ -37,6 +41,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(compose.components.resources)
             implementation(compose.ui)
             implementation(compose.foundation)
             implementation(compose.material3)

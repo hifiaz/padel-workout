@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 actual fun ThreeDPlayer(
     model: PlayerModel,
     sex: PlayerSex,
+    playing: Boolean,
     speed: Float,
     showMistake: PlayerMistake?,
     modifier: Modifier,
@@ -19,3 +20,7 @@ actual fun ThreeDPlayer(
         Text("3D player tidak tersedia di JVM: ${model.id}")
     }
 }
+
+/** JVM tidak punya pemain 3D. */
+@Composable
+actual fun canPlay3d(exerciseId: String): Boolean = false

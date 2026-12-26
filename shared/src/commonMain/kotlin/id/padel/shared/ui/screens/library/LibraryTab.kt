@@ -1,7 +1,10 @@
 package id.padel.shared.ui.screens.library
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,17 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,14 +28,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import id.padel.shared.data.model.Exercise
 import id.padel.shared.ui.screens.player.PlayerScreen
+import id.padel.shared.ui.player.canPlay3d
 import id.padel.shared.ui.strings.Strings
+import id.padel.shared.ui.theme.BallLime
+import id.padel.shared.ui.theme.NetLine
 
-/** Tab Pustaka: search + chip kategori + daftar latihan. */
+/** Tab Pustaka: search + chip kategori + daftar latihan dengan badge 3D. */
 object LibraryTab : Screen {
 
     @Composable
@@ -48,30 +53,41 @@ fun LibraryContent() {
     val category by state.category.collectAsState()
     val results by state.results.collectAsState()
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            Strings.tabLibrary,
+            style = MaterialTheme.typography.headlineMedium,
+        )
         OutlinedTextField(
             value = query,
             onValueChange = { state.search(it) },
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(Strings.searchHint) },
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = BallLime,
+                unfocusedBorderColor = NetLine,
+            ),
         )
 
         // Chip kategori
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-            FilterChip(
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CategoryChip(
+                label = Strings.allCategories,
                 selected = category == null,
                 onClick = { state.setCategory(null) },
-                label = { Text(Strings.allCategories) },
             )
-            Spacer(Modifier.width(8.dp))
             state.categories.forEach { cat ->
-                FilterChip(
+                CategoryChip(
+                    label = cat,
                     selected = category == cat,
                     onClick = { state.setCategory(cat) },
-                    label = { Text(cat) },
                 )
-                Spacer(Modifier.width(8.dp))
             }
         }
 
@@ -119,18 +135,75 @@ fun LibraryContent() {
 }
 
 @Composable
-fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(
+                if (selected) BallLime else MaterialTheme.colorScheme.surfaceVariant,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) id.padel.shared.ui.theme.OnBall else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        )
+    }
+}
+
+@Composable
+fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Monogram bulat: inisial latihan
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                exercise.name.take(1).uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                color = BallLime,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Column(Modifier.weight(1f)) {
             Text(exercise.name, fontWeight = FontWeight.SemiBold)
             Text(
-                exercise.dominantMuscle ?: "",
+                exercise.muscles.firstOrNull()?.name ?: "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        // Badge 3D hanya bila klip benar-benar bisa dimainkan offline
+        if (canPlay3d(exercise.id)) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    "3D ▶",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }

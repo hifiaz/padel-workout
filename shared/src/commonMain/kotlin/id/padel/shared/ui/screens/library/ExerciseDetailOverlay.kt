@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +75,14 @@ fun ExerciseDetailOverlay(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onDismiss) { Text(Strings.ok) }
+                Text(
+                    "✕",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .padding(8.dp),
+                )
             }
 
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -117,30 +125,46 @@ fun ExerciseDetailOverlay(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
+                // Aksi utama: tombol bola — buka pemain 3D
+                Button(
+                    onClick = onOpenPlayer,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Text(
+                        "▶  " + Strings.playerTapToWatch,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onOpenPlayer) { Text(Strings.startExercise) }
                     TextButton(onClick = onToggleFavorite) {
                         Text(if (isFavorite) Strings.removeFavorite else Strings.addFavorite)
                     }
-                }
-                TextButton(onClick = {
-                    UrlPending.open(PlayerModel.webUrl(exercise.toPlayerModel(), PlayerSex.MALE))
-                }) {
-                    Text(Strings.viewOnWeb)
-                }
-                TextButton(onClick = {
-                    BuilderDraft.addOrUpdate(
-                        WorkoutEntry(
-                            exerciseId = exercise.id,
-                            sets = 3,
-                            repsOrSeconds = "10",
-                            restSeconds = 60,
-                        ),
-                    )
-                    onDismiss()
-                }) {
-                    Text(Strings.builderAdd)
+                    TextButton(onClick = {
+                        BuilderDraft.addOrUpdate(
+                            WorkoutEntry(
+                                exerciseId = exercise.id,
+                                sets = 3,
+                                repsOrSeconds = "10",
+                                restSeconds = 60,
+                            ),
+                        )
+                        onDismiss()
+                    }) {
+                        Text(Strings.builderAdd)
+                    }
+                    TextButton(onClick = {
+                        UrlPending.open(PlayerModel.webUrl(exercise.toPlayerModel(), PlayerSex.MALE))
+                    }) {
+                        Text(Strings.viewOnWeb)
+                    }
                 }
             }
         }

@@ -15,7 +15,15 @@ import androidx.compose.ui.Modifier
 expect fun ThreeDPlayer(
     model: PlayerModel,
     sex: PlayerSex,
+    playing: Boolean,
     speed: Float,
     showMistake: PlayerMistake?,
     modifier: Modifier = Modifier,
 )
+
+/**
+ * Apakah latihan ini bisa langsung dimainkan 3D di platform ini?
+ * Android: klip di-bundle di assets; iOS: selalu (web player); JVM: tidak.
+ */
+@Composable
+expect fun canPlay3d(exerciseId: String): Boolean

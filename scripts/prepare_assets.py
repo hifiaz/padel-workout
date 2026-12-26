@@ -85,12 +85,14 @@ def main() -> int:
         padel = [e for e in exercises if e.get("id") in ids]
     print(f"Subset padel: {len(padel)} latihan; mengunduh klip ...")
     ok = 0
+    clips_dir = os.path.join(out, "clips")
+    os.makedirs(clips_dir, exist_ok=True)  # AAR membaca data/clips/<id>-<sex>.bin
     for e in padel:
         eid = e.get("id")
         for sex in ("male", "female"):
             try:
                 clip = fetch(f"{RAW}/data/clips/{eid}-{sex}.bin")
-                with open(os.path.join(out, f"{eid}-{sex}.bin"), "wb") as f:
+                with open(os.path.join(clips_dir, f"{eid}-{sex}.bin"), "wb") as f:
                     f.write(clip)
                 ok += 1
             except Exception:
