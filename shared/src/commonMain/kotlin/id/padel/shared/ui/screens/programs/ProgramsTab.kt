@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -211,8 +212,9 @@ private fun ExerciseRow(entry: ProgramEntry) {
         androidx.compose.runtime.LaunchedEffect(watchId) {
             exercise = catalog.getById(watchId)
         }
-        exercise?.let { ex ->
-            PlayerScreen(exercise = ex, onClose = { watch = null })
+        androidx.compose.runtime.LaunchedEffect(exercise) {
+            exercise?.let { id.padel.shared.ui.player.PlayerController.open(it) }
         }
+        watch = null
     }
 }

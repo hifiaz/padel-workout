@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -224,7 +225,10 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
             exercise = catalog.getById(watchId)
         }
         exercise?.let { ex ->
-            PlayerScreen(exercise = ex, onClose = { watch = null })
+            androidx.compose.runtime.LaunchedEffect(ex) {
+                id.padel.shared.ui.player.PlayerController.open(ex)
+            }
+            watch = null
         }
     }
 }

@@ -30,6 +30,8 @@ import id.padel.shared.data.repo.SettingsRepository
 import id.padel.shared.ui.navigation.PadelIcons
 import id.padel.shared.ui.navigation.PadelTab
 import id.padel.shared.ui.platform.LaunchedUrlWatcher
+import id.padel.shared.ui.player.PlayerController
+import id.padel.shared.ui.screens.player.PlayerOverlay
 import id.padel.shared.ui.screens.builder.BuilderTab
 import id.padel.shared.ui.screens.home.HomeTab
 import id.padel.shared.ui.screens.library.LibraryTab
@@ -63,6 +65,13 @@ fun AppRoot() {
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
                 with(navigator.current) { Content() }
             }
+        }
+
+        // Player 3D global: dirender SETELAH Scaffold sehingga menutupi
+        // seluruh layar (termasuk bottom bar).
+        val playerExercise by PlayerController.current.collectAsState()
+        playerExercise?.let { ex ->
+            PlayerOverlay(exercise = ex, onClose = { PlayerController.close() })
         }
     }
 }

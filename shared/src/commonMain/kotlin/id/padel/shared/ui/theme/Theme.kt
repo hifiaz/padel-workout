@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +87,12 @@ fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = NightCourtScheme,
         typography = nightTypography(),
-        content = content,
-    )
+    ) {
+        // Teks tanpa warna eksplisit (mis. di luar Surface/Scaffold) tetap terang
+        // di tema gelap — bukan hitam bawaan Compose.
+        CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides NightCourtScheme.onBackground,
+            content = content,
+        )
+    }
 }
