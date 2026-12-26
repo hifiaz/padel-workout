@@ -17,4 +17,4 @@ fun doInitKoinIos() {
 /** Root Compose Multiplatform view controller untuk SwiftUI. */
 @Suppress("FunctionName")
 fun MainViewController(): UIViewController =
-    ComposeUIViewController { AppRoot() }
+    ComposeUIViewController(configure = { enforceStrictPlistSanityCheck = false }) { AppRoot() }
