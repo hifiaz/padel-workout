@@ -103,6 +103,7 @@ private fun ProgramsList(onOpen: (PadelProgram) -> Unit) {
 
 @Composable
 private fun ProgramDetail(program: PadelProgram, onBack: () -> Unit) {
+    val navigator = cafe.adriel.voyager.navigator.tab.LocalTabNavigator.current
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -163,7 +164,11 @@ private fun ProgramDetail(program: PadelProgram, onBack: () -> Unit) {
                                 ),
                             )
                         }
-                        onBack()
+                        // Langsung buka tab Builder agar user bisa edit & simpan
+                        navigator.current = id.padel.shared.ui.navigation.PadelTab(
+                            { Strings.tabBuilder },
+                            id.padel.shared.ui.navigation.PadelIcons.Plus,
+                        ) { id.padel.shared.ui.screens.builder.BuilderTab.Content() }
                     })
                 }
             }

@@ -1,5 +1,10 @@
 package id.padel.shared.ui.screens.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -8,12 +13,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
@@ -60,6 +68,8 @@ fun PlayerScreen(exercise: Exercise, onClose: () -> Unit) {
     var playing by remember { mutableStateOf(true) } // autoplay: langsung jalan
     var speed by remember { mutableFloatStateOf(1f) }
     var mistake by remember { mutableStateOf<id.padel.shared.ui.player.PlayerMistake?>(null) }
+    // Kontrol default TERSembunyi (lihat full model 3D); tap handle → bottom sheet.
+    var controlsVisible by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Kanvas 3D full-bleed
@@ -102,116 +112,201 @@ fun PlayerScreen(exercise: Exercise, onClose: () -> Unit) {
             }) { Text(Strings.viewOnWeb, color = BallLime) }
         }
 
-        // ===== Panel kontrol: kartu solid sudut membulat di bawah =====
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(CourtSurface.copy(alpha = 0.97f))
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        // ===== Panel kontrol: BOTTOM SHEET — default tersembunyi =====
+        // Saat tertutup, hanya handle kecil "Kontrol" yang terlihat di bawah,
+        // sehingga model 3D terlihat penuh. Tap handle → panel meluncur naik.
+        AnimatedVisibility(
+            visible = controlsVisible,
+            enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(280)),
+            exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(220)),
         ) {
-            // Baris 1: tombol putar/jeda + pilih model
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Tombol aksi utama: warna bola, penuh label
-                Box(
-                    Modifier
-                        .weight(1.1f)
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(BallLime)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { playing = !playing },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        if (playing) "❚❚  " + Strings.playerPause else "▶  " + Strings.playerPlay,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnBall,
-                        maxLines = 1,
-                    )
-                }
+            PlayerControlPanel(
+                playing = playing,
+                onTogglePlay = { playing = !playing },
+                sex = sex,
+                onSex = { sex = it },
+                speed = speed,
+                onSpeed = { speed = it },
+                mistakes = model.mistakes,
+                mistake = mistake,
+                onMistake = { mistake = it },
+                onHide = { controlsVisible = false },
+            )
+        }
 
-                // Segmented pria/wanita
-                Row(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    SegmentChip(
-                        "♂ " + Strings.playerModelMale,
-                        selected = sex == PlayerSex.MALE,
-                        selectedBg = CourtGlass.copy(alpha = 0.35f),
-                        selectedFg = LineWhite,
-                        modifier = Modifier.weight(1f),
-                    ) { sex = PlayerSex.MALE }
-                    SegmentChip(
-                        "♀ " + Strings.playerModelFemale,
-                        selected = sex == PlayerSex.FEMALE,
-                        selectedBg = CourtGlass.copy(alpha = 0.35f),
-                        selectedFg = LineWhite,
-                        modifier = Modifier.weight(1f),
-                    ) { sex = PlayerSex.FEMALE }
-                }
-            }
-
-            // Baris 2: kecepatan — 4 segmen sama lebar
+        // Handle kecil di bawah (selalu terlihat saat panel tertutup)
+        if (!controlsVisible) {
             Row(
                 Modifier
-                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 12.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(CourtSurface.copy(alpha = 0.85f))
+                    .clickable {
+                        // tap kanvas juga bisa membuka panel via handle; di sini toggle saja
+                        controlsVisible = true
+                    }
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(LineWhite.copy(alpha = 0.5f)),
+                )
+                Text(
+                    Strings.playerControls,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = LineWhite,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text("▲", style = MaterialTheme.typography.labelLarge, color = BallLime)
+            }
+        }
+    }
+}
+
+/** Panel kontrol bottom sheet: putar/jeda, model, kecepatan, mistake. */
+@Composable
+private fun PlayerControlPanel(
+    playing: Boolean,
+    onTogglePlay: () -> Unit,
+    sex: PlayerSex,
+    onSex: (PlayerSex) -> Unit,
+    speed: Float,
+    onSpeed: (Float) -> Unit,
+    mistakes: List<id.padel.shared.ui.player.PlayerMistake>,
+    mistake: id.padel.shared.ui.player.PlayerMistake?,
+    onMistake: (id.padel.shared.ui.player.PlayerMistake?) -> Unit,
+    onHide: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(CourtSurface.copy(alpha = 0.97f))
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // Handle + tombol sembunyikan
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(LineWhite.copy(alpha = 0.5f)),
+            )
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onHide) {
+                Text(Strings.playerHideControls, color = BallLime)
+            }
+        }
+
+        // Baris 1: tombol putar/jeda + pilih model
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .weight(1.1f)
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(BallLime)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { onTogglePlay() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (playing) "❚❚  " + Strings.playerPause else "▶  " + Strings.playerPlay,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = OnBall,
+                    maxLines = 1,
+                )
+            }
+
+            Row(
+                Modifier
+                    .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                listOf(0.5f to "0.5×", 1f to "1×", 1.5f to "1.5×", 2f to "2×").forEach { (v, label) ->
-                    SegmentChip(
-                        label,
-                        selected = speed == v,
-                        selectedBg = BallLime,
-                        selectedFg = OnBall,
-                        modifier = Modifier.weight(1f),
-                    ) { speed = v }
-                }
+                SegmentChip(
+                    "♂ " + Strings.playerModelMale,
+                    selected = sex == PlayerSex.MALE,
+                    selectedBg = CourtGlass.copy(alpha = 0.35f),
+                    selectedFg = LineWhite,
+                    modifier = Modifier.weight(1f),
+                ) { onSex(PlayerSex.MALE) }
+                SegmentChip(
+                    "♀ " + Strings.playerModelFemale,
+                    selected = sex == PlayerSex.FEMALE,
+                    selectedBg = CourtGlass.copy(alpha = 0.35f),
+                    selectedFg = LineWhite,
+                    modifier = Modifier.weight(1f),
+                ) { onSex(PlayerSex.FEMALE) }
             }
+        }
 
-            // Baris 3: sorot mistake (opsional, scroll horizontal)
-            if (model.mistakes.isNotEmpty()) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    model.mistakes.forEach { m ->
-                        val selected = mistake?.id == m.id
-                        Box(
-                            Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    if (selected) MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
-                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                )
-                                .clickable { mistake = if (selected) null else m }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        ) {
-                            Text(
-                                m.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (selected) MaterialTheme.colorScheme.error else MutedText,
-                                maxLines = 1,
+        // Baris 2: kecepatan — 4 segmen sama lebar
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            listOf(0.5f to "0.5×", 1f to "1×", 1.5f to "1.5×", 2f to "2×").forEach { (v, label) ->
+                SegmentChip(
+                    label,
+                    selected = speed == v,
+                    selectedBg = BallLime,
+                    selectedFg = OnBall,
+                    modifier = Modifier.weight(1f),
+                ) { onSpeed(v) }
+            }
+        }
+
+        // Baris 3: sorot mistake (opsional, scroll horizontal)
+        if (mistakes.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                mistakes.forEach { m ->
+                    val selected = mistake?.id == m.id
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
+                                else MaterialTheme.colorScheme.surfaceContainerHigh,
                             )
-                        }
+                            .clickable { onMistake(if (selected) null else m) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            m.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) MaterialTheme.colorScheme.error else MutedText,
+                            maxLines = 1,
+                        )
                     }
                 }
             }

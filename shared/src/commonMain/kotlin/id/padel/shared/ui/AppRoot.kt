@@ -48,6 +48,8 @@ import id.padel.shared.ui.strings.Strings
 @Composable
 fun AppRoot() {
     val settings = remember { appKoin().get<SettingsRepository>() }
+    val language by settings.language.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(language) { Strings.language = language }
     val onboarded by settings.onboarded.collectAsState()
 
     if (!onboarded) {

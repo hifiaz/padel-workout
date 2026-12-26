@@ -26,6 +26,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import id.padel.shared.data.PadelProgram
 import id.padel.shared.data.padelPrograms
+import id.padel.shared.data.repo.AppLanguage
 import id.padel.shared.data.repo.PlayerLevel
 import id.padel.shared.data.repo.SettingsRepository
 import id.padel.shared.domain.WorkoutEntry
@@ -68,6 +70,9 @@ fun HomeContent() {
     val navigator = LocalTabNavigator.current
     val builderTab = PadelTab({ Strings.tabBuilder }, PadelIcons.Plus) { BuilderTab.Content() }
     val level by settings.level.collectAsState()
+    val language by settings.language.collectAsState()
+    // Sinkronkan Strings dengan pilihan bahasa yang tersimpan
+    LaunchedEffect(language) { Strings.language = language }
     val scroll = rememberScrollState()
 
     Column(
@@ -113,6 +118,19 @@ fun HomeContent() {
             }
             navigator.current = builderTab
         })
+
+        // Pilih bahasa (Indonesia / English)
+        SectionHeader(Strings.languageSetting)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf(AppLanguage.INDONESIAN, AppLanguage.ENGLISH).forEachIndexed { i, lang ->
+                SegmentedButton(
+                    selected = language == lang,
+                    onClick = { settings.setLanguage(lang) },
+                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    label = { Text(if (lang == AppLanguage.INDONESIAN) Strings.languageId else Strings.languageEn) },
+                )
+            }
+        }
 
         // Pilih level
         SectionHeader(Strings.chooseLevel)

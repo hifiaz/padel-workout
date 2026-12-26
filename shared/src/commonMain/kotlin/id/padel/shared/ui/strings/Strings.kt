@@ -111,6 +111,43 @@ object Strings {
     val builderDate: String get() = id("Date (YYYY-MM-DD)", "Tanggal (YYYY-MM-DD)")
     val builderDefaultName: String get() = id("My workout", "Latihanku")
 
+    // Builder — bahasa awam
+    val builderSetsQuestion: String get() = id("How many sets?", "Berapa set?")
+    val builderSetsHint: String get() = id(
+        "One set = one round. 3 sets = do the exercise 3 times.",
+        "Satu set = satu putaran. 3 set artinya kerjakan latihannya 3 kali.",
+    )
+    val builderCountQuestion: String get() = id("How many times?", "Berapa kali?")
+    val builderTimeQuestion: String get() = id("How many seconds?", "Berapa detik?")
+    val builderCountUnit: String get() = id("reps", "kali")
+    val builderTimeUnit: String get() = id("seconds", "detik")
+    val builderModeCount: String get() = id("Count", "Hitungan")
+    val builderModeTimed: String get() = id("Timed", "Waktu")
+    val builderPerSide: String get() = id("Per side", "Per sisi")
+    val builderRestQuestion: String get() = id("Rest between sets", "Istirahat antar set")
+    val builderRestHint: String get() = id(
+        "Rest time between sets, in seconds.",
+        "Waktu jeda antar set, dalam detik.",
+    )
+    /** Ringkasan awam satu entry, mis. "3 set × 10 kali · istirahat 60 dtk". */
+    fun builderSummary(sets: Int, amount: Int, timed: Boolean, rest: Int): String =
+        if (language == AppLanguage.INDONESIAN)
+            "$sets set × $amount ${if (timed) builderTimeUnit else builderCountUnit} · istirahat $rest dtk"
+        else
+            "$sets sets × $amount ${if (timed) builderTimeUnit else builderCountUnit} · rest $rest sec"
+    val builderHelp: String get() = id(
+        "Set = how many rounds. Reps = how many times per round. Rest = pause between rounds.",
+        "Set = jumlah putaran. Kali/detik = berapa gerakan per putaran. Istirahat = jeda antar putaran.",
+    )
+
+    // Player sheet
+    val playerControls: String get() = id("Controls", "Kontrol")
+    val playerHideControls: String get() = id("Hide", "Sembunyikan")
+
+    // Bahasa
+    val languageId: String get() = "Indonesia"
+    val languageEn: String get() = "English"
+
     // Progress
     val progressTitle: String get() = id("Your Progress", "Progres Kamu")
     val progressEmpty: String get() = id("No workouts yet. Finish your first session!", "Belum ada latihan. Selesaikan sesi pertamamu!")
