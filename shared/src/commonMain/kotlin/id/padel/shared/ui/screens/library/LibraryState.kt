@@ -26,6 +26,7 @@ class LibraryState {
     val query = MutableStateFlow("")
     val category = MutableStateFlow<String?>(null)
     val selected = mutableStateOf<String?>(null)
+    val playerFor = mutableStateOf<Exercise?>(null)
 
     val categories: List<String> = id.padel.shared.data.PadelMapper.CATEGORIES
 

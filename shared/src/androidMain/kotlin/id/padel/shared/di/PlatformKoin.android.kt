@@ -13,7 +13,6 @@ import org.koin.dsl.module
 fun androidModule(context: Context): Module = module {
     single {
         val driver = AndroidDriverFactory(context).createDriver()
-        PadelDb.Schema.create(driver)
         WorkoutRepository(PadelDb(driver))
     }
     single<CatalogDataSource> {

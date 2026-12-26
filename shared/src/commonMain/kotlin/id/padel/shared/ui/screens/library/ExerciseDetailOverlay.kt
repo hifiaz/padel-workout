@@ -2,6 +2,7 @@ package id.padel.shared.ui.screens.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,23 +12,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +38,9 @@ import id.padel.shared.ui.player.toPlayerModel
 import id.padel.shared.ui.strings.Strings
 
 /**
- * Overlay detail latihan: nama, otot (bar share), mistakes, aksi:
- * Lihat 3D (→ pemain via callback), Tambah ke Workout (draft builder),
- * Favorit, Lihat di Web.
+ * Overlay detail latihan ( fullscreen dalam window activity): nama, otot (bar share),
+ * mistakes, aksi: Mulai (pemain 3D via callback), Favorit, Lihat di Web, Tambah ke Workout.
+ * Memakai Box manual alih-alih AlertDialog agar sentuhan test (adb input) andal.
  */
 @Composable
 fun ExerciseDetailOverlay(
@@ -55,21 +50,33 @@ fun ExerciseDetailOverlay(
     onDismiss: () -> Unit,
     onOpenPlayer: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Button(onClick = onOpenPlayer) { Text(Strings.startExercise) }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onToggleFavorite) {
-                    Text(if (isFavorite) Strings.removeFavorite else Strings.addFavorite)
-                }
+    val noRipple = remember { MutableInteractionSource() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f))
+            .clickable(interactionSource = noRipple, indication = null) { onDismiss() },
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(24.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surface)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                .padding(20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    exercise.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
                 TextButton(onClick = onDismiss) { Text(Strings.ok) }
             }
-        },
-        title = { Text(exercise.name, fontWeight = FontWeight.Bold) },
-        text = {
+
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 // Otot dengan bar share
                 Text(Strings.muscles, style = MaterialTheme.typography.titleSmall)
@@ -111,6 +118,12 @@ fun ExerciseDetailOverlay(
                 }
 
                 Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onOpenPlayer) { Text(Strings.startExercise) }
+                    TextButton(onClick = onToggleFavorite) {
+                        Text(if (isFavorite) Strings.removeFavorite else Strings.addFavorite)
+                    }
+                }
                 TextButton(onClick = {
                     UrlPending.open(PlayerModel.webUrl(exercise.toPlayerModel(), PlayerSex.MALE))
                 }) {
@@ -130,6 +143,6 @@ fun ExerciseDetailOverlay(
                     Text(Strings.builderAdd)
                 }
             }
-        },
-    )
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package id.padel.shared.ui.screens.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,11 +31,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.tab.Tab
+import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import id.padel.shared.data.PadelProgram
 import id.padel.shared.data.padelPrograms
 import id.padel.shared.data.repo.PlayerLevel
 import id.padel.shared.data.repo.SettingsRepository
+import id.padel.shared.domain.WorkoutEntry
+import id.padel.shared.ui.builder.BuilderDraft
+import id.padel.shared.ui.navigation.PadelIcons
+import id.padel.shared.ui.navigation.PadelTab
+import id.padel.shared.ui.screens.builder.BuilderTab
 import id.padel.shared.ui.strings.Strings
 
 
@@ -50,6 +57,8 @@ object HomeTab : Tab {
 @Composable
 fun HomeContent() {
     val settings = remember { id.padel.shared.di.appGet<SettingsRepository>() }
+    val navigator = LocalTabNavigator.current
+    val builderTab = PadelTab({ Strings.tabBuilder }, PadelIcons.Plus) { BuilderTab.Content() }
     val level by settings.level.collectAsState()
     val scroll = rememberScrollState()
 
@@ -74,7 +83,20 @@ fun HomeContent() {
             padelPrograms().firstOrNull { it.level == lvId }
                 ?: padelPrograms().first()
         }
-        ProgramCard(recommended)
+        ProgramCard(recommended, onClick = {
+            BuilderDraft.setName(programName(recommended))
+            recommended.sessions.firstOrNull()?.exercises?.forEach {
+                BuilderDraft.addOrUpdate(
+                    WorkoutEntry(
+                        exerciseId = it.exerciseId,
+                        sets = it.sets,
+                        repsOrSeconds = it.repsOrSeconds,
+                        restSeconds = it.restSeconds,
+                    ),
+                )
+            }
+            navigator.current = builderTab
+        })
 
         // Pilih level
         Text(Strings.chooseLevel, style = MaterialTheme.typography.titleMedium)
@@ -92,16 +114,29 @@ fun HomeContent() {
         Text(Strings.programsTitle, style = MaterialTheme.typography.titleMedium)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(padelPrograms()) { p ->
-                ProgramCard(p, Modifier.width(280.dp))
+                ProgramCard(p, Modifier.width(280.dp), onClick = {
+                    BuilderDraft.setName(programName(p))
+                    p.sessions.firstOrNull()?.exercises?.forEach {
+                        BuilderDraft.addOrUpdate(
+                            WorkoutEntry(
+                                exerciseId = it.exerciseId,
+                                sets = it.sets,
+                                repsOrSeconds = it.repsOrSeconds,
+                                restSeconds = it.restSeconds,
+                            ),
+                        )
+                    }
+                    navigator.current = builderTab
+                })
             }
         }
     }
 }
 
 @Composable
-private fun ProgramCard(program: PadelProgram, modifier: Modifier = Modifier) {
+private fun ProgramCard(program: PadelProgram, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().let { m -> if (onClick != null) m.clickable { onClick() } else m },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
         ),

@@ -20,7 +20,6 @@ import platform.posix.memcpy
 fun iosModule(): Module = module {
     single {
         val driver = IosDriverFactory().createDriver()
-        PadelDb.Schema.create(driver)
         WorkoutRepository(PadelDb(driver))
     }
     single<CatalogDataSource> {

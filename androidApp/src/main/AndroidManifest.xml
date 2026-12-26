@@ -10,6 +10,7 @@
     <uses-sdk tools:overrideLibrary="app.talktofit.exerciseplayer" />
 
     <application
+        android:name=".PadelApplication"
         android:label="Padel Workout"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.PadelWorkout"

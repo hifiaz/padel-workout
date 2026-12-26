@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import id.padel.shared.data.model.Exercise
+import id.padel.shared.ui.screens.player.PlayerScreen
 import id.padel.shared.ui.strings.Strings
 
 /** Tab Pustaka: search + chip kategori + daftar latihan. */
@@ -97,6 +98,7 @@ fun LibraryContent() {
     // Detail sebagai overlay sederhana (menghindari nested navigator di tab)
     val favorites by state.favorites.collectAsState(initial = emptySet())
     val selectedId = state.selected.value
+    val playerFor = state.playerFor
     selectedId?.let { id ->
         state.detail(id)?.let { ex ->
             ExerciseDetailOverlay(
@@ -104,9 +106,15 @@ fun LibraryContent() {
                 isFavorite = id in favorites,
                 onToggleFavorite = { state.toggleFavorite(id) },
                 onDismiss = { state.selected.value = null },
-                onOpenPlayer = { state.selected.value = null },
+                onOpenPlayer = { playerFor.value = ex },
             )
         }
+    }
+
+    // Pemain 3D fullscreen di atas tab
+    val playerExercise = playerFor.value
+    if (playerExercise != null) {
+        PlayerScreen(exercise = playerExercise, onClose = { playerFor.value = null })
     }
 }
 
