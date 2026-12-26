@@ -1,0 +1,93 @@
+package id.padel.shared.data.repo
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import id.padel.db.PadelDb
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+private fun makeRepo(): WorkoutRepository {
+    val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+    PadelDb.Schema.create(driver)
+    return WorkoutRepository(PadelDb(driver))
+}
+
+class WorkoutRepositoryTest {
+
+    private fun repo(): WorkoutRepository = makeRepo()
+
+    @Test
+    fun emptyRepoReturnsZeroCount() = runTest {
+        assertEquals(0, repo().workoutCount().first())
+    }
+
+    @Test
+    fun addWorkoutThenCountIsOne() = runTest {
+        val r = repo()
+        r.addWorkout(
+            name = "Lower Body: Power & Lateral",
+            dateIso = "2026-12-26",
+            programId = "lower-body-power-lateral",
+            source = "program",
+            entriesJson = """[{"exerciseId":"box-jump","sets":4}]""",
+            totalSeconds = 2400,
+        )
+        assertEquals(1, r.workoutCount().first())
+    }
+
+    @Test
+    fun workoutsFlowReturnsNewestFirst() = runTest {
+        val r = repo()
+        r.addWorkout("A", "2026-12-25", null, "builder", "[]", 100)
+        r.addWorkout("B", "2026-12-26", null, "builder", "[]", 200)
+        val all = r.workouts().first()
+        assertEquals(2, all.size)
+        assertEquals("B", all.first().name)
+    }
+
+    @Test
+    fun totalVolumeSumsSeconds() = runTest {
+        val r = repo()
+        r.addWorkout("A", "2026-12-25", null, "program", "[]", 1500)
+        r.addWorkout("B", "2026-12-26", null, "program", "[]", 900)
+        assertEquals(2400L, r.totalVolumeSeconds().first())
+    }
+
+    @Test
+    fun deleteWorkoutRemovesRow() = runTest {
+        val r = repo()
+        val id = r.addWorkout("A", "2026-12-26", null, "builder", "[]", 100)
+        r.deleteWorkout(id)
+        assertEquals(0, r.workoutCount().first())
+    }
+
+    @Test
+    fun settingsRoundtrip() = runTest {
+        val r = repo()
+        r.setSetting("language", "en")
+        assertEquals("en", r.getSetting("language"))
+        r.setSetting("language", "id")
+        assertEquals("id", r.getSetting("language"))
+    }
+
+    @Test
+    fun missingSettingIsNull() = runTest {
+        assertTrue(repo().getSetting("tidak-ada") == null)
+    }
+
+    @Test
+    fun workoutRecordsCarryAllFields() = runTest {
+        val r = repo()
+        r.addWorkout("Sesi Pagi", "2026-12-26", "core-rotation-stability", "program", """[{"x":1}]""", 1234)
+        val w = r.workouts().first().first()
+        assertEquals("Sesi Pagi", w.name)
+        assertEquals("2026-12-26", w.date)
+        assertEquals("core-rotation-stability", w.programId)
+        assertEquals("program", w.source)
+        assertEquals("""[{"x":1}]""", w.entriesJson)
+        assertEquals(1234L, w.totalSeconds)
+    }
+}

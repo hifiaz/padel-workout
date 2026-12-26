@@ -1,0 +1,43 @@
+CREATE TABLE workout (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    date TEXT NOT NULL,
+    programId TEXT,
+    source TEXT NOT NULL,
+    entriesJson TEXT NOT NULL,
+    totalSeconds INTEGER NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectAllWorkouts:
+SELECT * FROM workout ORDER BY createdAt DESC, id DESC;
+
+insertWorkout:
+INSERT INTO workout(name, date, programId, source, entriesJson, totalSeconds, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteWorkout:
+DELETE FROM workout WHERE id = ?;
+
+countWorkouts:
+SELECT COUNT(*) FROM workout;
+
+sumTotalSeconds:
+SELECT SUM(totalSeconds) AS totalSeconds FROM workout;
+
+upsertSetting:
+INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?);
+
+selectSetting:
+SELECT value AS settingValue FROM settings WHERE key = ?;
+
+selectLastInserted:
+SELECT last_insert_rowid();
+
+selectWorkoutsByDate:
+SELECT * FROM workout WHERE date = ? ORDER BY createdAt DESC;
