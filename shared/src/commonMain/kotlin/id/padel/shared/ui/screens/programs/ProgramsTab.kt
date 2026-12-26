@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import id.padel.shared.data.ExerciseNames
 import id.padel.shared.data.PadelProgram
 import id.padel.shared.data.ProgramEntry
 import id.padel.shared.data.padelPrograms
@@ -191,7 +192,7 @@ private fun ExerciseRow(entry: ProgramEntry) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(entry.exerciseId, style = MaterialTheme.typography.bodyMedium)
+            Text(ExerciseNames.displayName(entry.exerciseId), style = MaterialTheme.typography.bodyMedium)
             Text(
                 "${entry.sets} × ${entry.repsOrSeconds} · ${entry.restSeconds}s",
                 style = MaterialTheme.typography.labelSmall,

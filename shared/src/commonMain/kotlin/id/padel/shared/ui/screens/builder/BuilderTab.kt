@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import id.padel.shared.data.ExerciseNames
 import id.padel.shared.di.appKoin
 import id.padel.shared.domain.EntriesCodec
 import id.padel.shared.domain.WorkoutEntry
@@ -185,7 +186,7 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
         // Baris judul: nama + tombol 3D + hapus
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                entry.exerciseId,
+                ExerciseNames.displayName(entry.exerciseId),
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),

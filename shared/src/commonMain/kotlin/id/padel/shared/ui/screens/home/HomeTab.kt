@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -146,23 +144,22 @@ fun HomeContent() {
         }
 
         SectionHeader(Strings.programsTitle)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(padelPrograms()) { p ->
-                ProgramCard(p, Modifier.width(280.dp), onClick = {
-                    BuilderDraft.setName(programName(p))
-                    p.sessions.firstOrNull()?.exercises?.forEach {
-                        BuilderDraft.addOrUpdate(
-                            WorkoutEntry(
-                                exerciseId = it.exerciseId,
-                                sets = it.sets,
-                                repsOrSeconds = it.repsOrSeconds,
-                                restSeconds = it.restSeconds,
-                            ),
-                        )
-                    }
-                    navigator.current = builderTab
-                })
-            }
+        // Daftar vertikal (bukan geser samping) — semua program terlihat & mudah diakses
+        padelPrograms().forEach { p ->
+            ProgramCard(p, onClick = {
+                BuilderDraft.setName(programName(p))
+                p.sessions.firstOrNull()?.exercises?.forEach {
+                    BuilderDraft.addOrUpdate(
+                        WorkoutEntry(
+                            exerciseId = it.exerciseId,
+                            sets = it.sets,
+                            repsOrSeconds = it.repsOrSeconds,
+                            restSeconds = it.restSeconds,
+                        ),
+                    )
+                }
+                navigator.current = builderTab
+            })
         }
     }
 }
