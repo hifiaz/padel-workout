@@ -62,6 +62,17 @@ class WorkoutRepository(private val db: PadelDb) {
         db.padelQueries.deleteWorkout(id)
     }
 
+    /** Ubah workout tersimpan di tempat (name/date/entries/durasi). */
+    fun updateWorkout(
+        id: Long,
+        name: String,
+        dateIso: String,
+        entriesJson: String,
+        totalSeconds: Long,
+    ) {
+        db.padelQueries.updateWorkout(name, dateIso, entriesJson, totalSeconds, id)
+    }
+
     fun favoriteIds(): Flow<Set<String>> =
         db.padelQueries.selectAllFavorites().asFlow().map { query ->
             query.executeAsList().toSet()

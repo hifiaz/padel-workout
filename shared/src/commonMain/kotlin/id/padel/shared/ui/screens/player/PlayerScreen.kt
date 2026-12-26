@@ -117,6 +117,7 @@ fun PlayerScreen(exercise: Exercise, onClose: () -> Unit) {
         // sehingga model 3D terlihat penuh. Tap handle → panel meluncur naik.
         AnimatedVisibility(
             visible = controlsVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(280)),
             exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(220)),
         ) {

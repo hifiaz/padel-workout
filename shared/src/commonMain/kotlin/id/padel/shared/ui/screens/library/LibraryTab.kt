@@ -26,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,12 +56,45 @@ fun LibraryContent() {
     val category by state.category.collectAsState()
     val results by state.results.collectAsState()
 
+    // Mode pilih: dipicu "＋ Tambah dari Pustaka" di Builder.
+    val picking by id.padel.shared.ui.builder.BuilderPicker.active.collectAsState()
+    var addedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(
-            Strings.tabLibrary,
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                Strings.tabLibrary,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f),
+            )
+            if (picking) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(BallLime)
+                        .clickable {
+                            addedIds = emptySet()
+                            id.padel.shared.ui.builder.BuilderPicker.stop()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        Strings.builderPickDone,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = id.padel.shared.ui.theme.OnBall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+        if (picking) {
+            Text(
+                Strings.builderPickMode + " · " + Strings.builderAddFromLibraryHint,
+                style = MaterialTheme.typography.labelMedium,
+                color = BallLime,
+                fontWeight = FontWeight.Bold,
+            )
+        }
         OutlinedTextField(
             value = query,
             onValueChange = { state.search(it) },
@@ -106,7 +141,15 @@ fun LibraryContent() {
             items(results, key = { it.id }) { ex ->
                 ExerciseCard(
                     exercise = ex,
-                    onClick = { state.selected.value = ex.id },
+                    onClick = {
+                        if (picking) {
+                            id.padel.shared.ui.builder.BuilderPicker.add(ex.id)
+                            addedIds = addedIds + ex.id
+                        } else {
+                            state.selected.value = ex.id
+                        }
+                    },
+                    added = ex.id in addedIds,
                 )
             }
         }
@@ -116,15 +159,18 @@ fun LibraryContent() {
     val favorites by state.favorites.collectAsState(initial = emptySet())
     val selectedId = state.selected.value
     val playerFor = state.playerFor
-    selectedId?.let { id ->
-        state.detail(id)?.let { ex ->
-            ExerciseDetailOverlay(
-                exercise = ex,
-                isFavorite = id in favorites,
-                onToggleFavorite = { state.toggleFavorite(id) },
-                onDismiss = { state.selected.value = null },
-                onOpenPlayer = { playerFor.value = ex },
-            )
+    if (!picking) {
+        selectedId?.let { id ->
+            state.detail(id)?.let { ex ->
+                ExerciseDetailOverlay(
+                    exercise = ex,
+                    isFavorite = id in favorites,
+                    playable3d = canPlay3d(ex.id),
+                    onToggleFavorite = { state.toggleFavorite(id) },
+                    onDismiss = { state.selected.value = null },
+                    onOpenPlayer = { playerFor.value = ex },
+                )
+            }
         }
     }
 
@@ -155,7 +201,7 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
 }
 
 @Composable
-fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
+fun ExerciseCard(exercise: Exercise, onClick: () -> Unit, added: Boolean = false) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -190,7 +236,21 @@ fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
             )
         }
         // Badge 3D hanya bila klip benar-benar bisa dimainkan offline
-        if (canPlay3d(exercise.id)) {
+        if (added) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    "✓",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = id.padel.shared.ui.theme.OnBall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        } else if (canPlay3d(exercise.id)) {
             Box(
                 Modifier
                     .clip(RoundedCornerShape(8.dp))

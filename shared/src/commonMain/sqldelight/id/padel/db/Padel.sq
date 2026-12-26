@@ -29,6 +29,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?);
 deleteWorkout:
 DELETE FROM workout WHERE id = ?;
 
+updateWorkout:
+UPDATE workout
+SET name = ?, date = ?, entriesJson = ?, totalSeconds = ?
+WHERE id = ?;
+
 countWorkouts:
 SELECT COUNT(*) FROM workout;
 

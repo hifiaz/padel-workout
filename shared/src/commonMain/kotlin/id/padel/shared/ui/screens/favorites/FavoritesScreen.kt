@@ -71,14 +71,18 @@ fun FavoritesScreen(onClose: () -> Unit) {
         }
     }
 
-    selected?.let { id ->
-        all.firstOrNull { it.id == id }?.let { ex ->
+    selected?.let { selId ->
+        all.firstOrNull { it.id == selId }?.let { ex ->
             ExerciseDetailOverlay(
                 exercise = ex,
                 isFavorite = true,
-                onToggleFavorite = { workouts.toggleFavorite(id) },
+                playable3d = id.padel.shared.ui.player.canPlay3d(ex.id),
+                onToggleFavorite = { workouts.toggleFavorite(selId) },
                 onDismiss = { selected = null },
-                onOpenPlayer = { selected = null },
+                onOpenPlayer = {
+                    selected = null
+                    id.padel.shared.ui.player.PlayerController.open(ex)
+                },
             )
         }
     }

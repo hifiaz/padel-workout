@@ -17,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -34,43 +32,90 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import id.padel.shared.data.ExerciseNames
+import id.padel.shared.data.repo.WorkoutRecord
 import id.padel.shared.di.appKoin
 import id.padel.shared.domain.EntriesCodec
 import id.padel.shared.domain.WorkoutEntry
 import id.padel.shared.ui.builder.BuilderDraft
+import id.padel.shared.ui.builder.BuilderPicker
 import id.padel.shared.ui.components.BallButton
 import id.padel.shared.domain.RepsSpec
 import id.padel.shared.domain.RepsSpecCodec
+import id.padel.shared.ui.navigation.PadelIcons
+import id.padel.shared.ui.navigation.PadelTab
 import id.padel.shared.ui.theme.OnBall
 import id.padel.shared.ui.player.canPlay3d
-import id.padel.shared.ui.screens.player.PlayerScreen
 import id.padel.shared.ui.strings.Strings
 import id.padel.shared.ui.theme.BallLime
 import id.padel.shared.ui.theme.NetLine
+import kotlinx.coroutines.launch
 
 /**
- * Tab Builder: susun latihan kustom dari draft (diisi dari Library/Program),
+ * Tab Builder: susun latihan kustom dari draft (diisi dari Pustaka/Program),
  * edit sets/reps/rest per entry, simpan ke repo sebagai workout.
  * Setiap entry punya tombol "3D ▶" untuk menonton bentuk latihan.
+ *
+ * Alur (pola Hevy/Strong):
+ *  - "＋ Tambah dari Pustaka" → pindah ke tab Pustaka dalam mode pilih.
+ *  - Daftar "Latihan tersimpan": ▶ Mulai (play berurutan), Ubah, Hapus.
+ *  - Baris draft bisa digeser ↑↓ untuk mengubah urutan.
  */
 object BuilderTab {
 
     @Composable
     fun Content() {
         val workouts = remember { appKoin().get<id.padel.shared.data.repo.WorkoutRepository>() }
+        val catalog = remember { appKoin().get<id.padel.shared.data.ExerciseCatalog>() }
+        val navigator = LocalTabNavigator.current
+        val libraryTab = PadelTab({ Strings.tabLibrary }, PadelIcons.Library) {
+            id.padel.shared.ui.screens.library.LibraryTab.Content()
+        }
+
         val draft by BuilderDraft.state.collectAsState()
-        var name by remember(draft.name) { mutableStateOf(draft.name) }
-        var dateIso by remember { mutableStateOf(todayIso()) }
+        var name by remember { mutableStateOf(draft.name) }
+        var dateIso by remember { mutableStateOf(draft.dateIso.ifBlank { todayIso() }) }
         var savedMsg by remember { mutableStateOf(false) }
+
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val records by remember { workouts.workouts() }.collectAsState(initial = emptyList())
+
+        // Sinkronkan field teks saat draft diubah dari luar (Program / edit tersimpan).
+        LaunchedEffect(draft.name) { if (draft.name != name) name = draft.name }
+        LaunchedEffect(draft.dateIso) {
+            if (draft.dateIso.isNotBlank() && draft.dateIso != dateIso) dateIso = draft.dateIso
+        }
+
+        val editingId = draft.editingId
 
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Spacer(Modifier.height(8.dp))
-                Text(Strings.tabBuilder, style = MaterialTheme.typography.headlineMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        Strings.tabBuilder,
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (editingId != null) {
+                        Text(
+                            "✕",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable {
+                                    BuilderDraft.clear()
+                                    name = ""
+                                    dateIso = todayIso()
+                                    savedMsg = false
+                                }
+                                .padding(8.dp),
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; BuilderDraft.setName(it) },
@@ -85,7 +130,7 @@ object BuilderTab {
                 )
                 OutlinedTextField(
                     value = dateIso,
-                    onValueChange = { dateIso = it },
+                    onValueChange = { dateIso = it; BuilderDraft.setDate(it) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(Strings.builderDate) },
                     singleLine = true,
@@ -101,6 +146,17 @@ object BuilderTab {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                // CTA utama — selalu ada, baik saat draft kosong maupun berisi.
+                BallButton(
+                    label = Strings.builderAddFromLibrary,
+                    onClick = {
+                        BuilderPicker.start()
+                        navigator.current = libraryTab
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 if (draft.entries.isEmpty()) {
                     Text(
                         Strings.builderEmpty,
@@ -113,6 +169,7 @@ object BuilderTab {
             LazyColumn(
                 Modifier.weight(1f).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
             ) {
                 items(draft.entries, key = { it.exerciseId }) { entry ->
                     Column(
@@ -123,8 +180,55 @@ object BuilderTab {
                     ) {
                         EntryEditor(
                             entry = entry,
+                            index = draft.entries.indexOfFirst { it.exerciseId == entry.exerciseId },
+                            count = draft.entries.size,
                             onChange = { BuilderDraft.addOrUpdate(it) },
                             onRemove = { BuilderDraft.remove(entry.exerciseId) },
+                            catalog = catalog,
+                            onMoveUp = { BuilderDraft.moveUp(entry.exerciseId) },
+                            onMoveDown = { BuilderDraft.moveDown(entry.exerciseId) },
+                        )
+                    }
+                }
+
+                // Daftar latihan tersimpan — hasil simpan terlihat & bisa diputar ulang.
+                item(key = "saved-header") {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        Strings.builderSavedTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (records.isEmpty()) {
+                    item(key = "saved-empty") {
+                        Text(
+                            Strings.builderSavedEmpty,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    items(records, key = { it.id }) { record ->
+                        val entries = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson) }
+                        val playableId = entries.map { it.exerciseId }.firstOrNull { canPlay3d(it) }
+                        SavedWorkoutCard(
+                            record = record,
+                            catalog = catalog,
+                            onStart = {
+                                scope.launch { startSaved(playableId, catalog) }
+                            },
+                            onEdit = {
+                                BuilderDraft.edit(
+                                    id = record.id,
+                                    name = record.name,
+                                    dateIso = record.date,
+                                    entries = EntriesCodec.decode(record.entriesJson),
+                                )
+                                savedMsg = false
+                            },
+                            onDelete = { workouts.deleteWorkout(record.id) },
                         )
                     }
                 }
@@ -135,16 +239,30 @@ object BuilderTab {
                     label = Strings.builderSave,
                     onClick = {
                         if (draft.entries.isNotEmpty()) {
-                            workouts.addWorkout(
-                                name = name.ifBlank { Strings.builderDefaultName },
-                                dateIso = dateIso,
-                                programId = null,
-                                source = "builder",
-                                entriesJson = EntriesCodec.encode(draft.entries),
-                                totalSeconds = estimateSeconds(draft.entries),
-                            )
+                            val entriesJson = EntriesCodec.encode(draft.entries)
+                            val total = estimateSeconds(draft.entries)
+                            val resolvedName = name.ifBlank { Strings.builderDefaultName }
+                            if (editingId != null) {
+                                workouts.updateWorkout(
+                                    id = editingId,
+                                    name = resolvedName,
+                                    dateIso = dateIso,
+                                    entriesJson = entriesJson,
+                                    totalSeconds = total,
+                                )
+                            } else {
+                                workouts.addWorkout(
+                                    name = resolvedName,
+                                    dateIso = dateIso,
+                                    programId = null,
+                                    source = "builder",
+                                    entriesJson = entriesJson,
+                                    totalSeconds = total,
+                                )
+                            }
                             BuilderDraft.clear()
                             name = ""
+                            dateIso = todayIso()
                             savedMsg = true
                         }
                     },
@@ -161,11 +279,92 @@ object BuilderTab {
                 }
             }
         }
+
+    }
+}
+
+/**
+ * Buka latihan pertama yang klip 3D-nya tersedia dari workout tersimpan.
+ * [playableId] = id latihan pertama yang lolos gate canPlay3d (dipilih di composable).
+ */
+private suspend fun startSaved(
+    playableId: String?,
+    catalog: id.padel.shared.data.ExerciseCatalog,
+) {
+    val firstId = playableId ?: return
+    val exercise = catalog.getById(firstId) ?: return
+    id.padel.shared.ui.player.PlayerController.open(exercise)
+}
+
+/** Kartu latihan tersimpan: ringkasan + ▶ Mulai / Ubah / Hapus. */
+@Composable
+private fun SavedWorkoutCard(
+    record: WorkoutRecord,
+    catalog: id.padel.shared.data.ExerciseCatalog,
+    onStart: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val entryCount = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson).size }
+    val minutes = remember(record.totalSeconds) { maxOf(1L, record.totalSeconds / 60) }
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            record.name,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            "${record.date} · " + Strings.builderSummaryLine(entryCount, minutes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(BallLime)
+                    .clickable(onClick = onStart)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    Strings.builderStart,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = OnBall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            TextButton(onClick = onEdit) { Text(Strings.builderEdit) }
+            TextButton(onClick = onDelete) {
+                Text(Strings.builderDelete, color = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }
 
 @Composable
-private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, onRemove: () -> Unit) {
+private fun EntryEditor(
+    entry: WorkoutEntry,
+    index: Int,
+    count: Int,
+    onChange: (WorkoutEntry) -> Unit,
+    onRemove: () -> Unit,
+    catalog: id.padel.shared.data.ExerciseCatalog,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+) {
     var watch by remember { mutableStateOf<String?>(null) }
     val playable = canPlay3d(entry.exerciseId)
     val indonesian = Strings.language == id.padel.shared.data.repo.AppLanguage.INDONESIAN
@@ -183,7 +382,7 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
     }
 
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Baris judul: nama + tombol 3D + hapus
+        // Baris judul: urutan + nama + tombol 3D + geser ↑↓ + hapus
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 ExerciseNames.displayName(entry.exerciseId),
@@ -202,6 +401,10 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
                 }
             }
             TextButton(onClick = onRemove) { Text(Strings.builderRemove) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            OrderButton("↑", enabled = index > 0, onClick = onMoveUp)
+            OrderButton("↓", enabled = index < count - 1, onClick = onMoveDown)
         }
 
         // 1) Berapa set?
@@ -248,7 +451,6 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
 
     val watchId = watch
     if (watchId != null) {
-        val catalog = remember { appKoin().get<id.padel.shared.data.ExerciseCatalog>() }
         var exercise by remember(watchId) { mutableStateOf<id.padel.shared.data.model.Exercise?>(null) }
         androidx.compose.runtime.LaunchedEffect(watchId) {
             exercise = catalog.getById(watchId)
@@ -259,6 +461,26 @@ private fun EntryEditor(entry: WorkoutEntry, onChange: (WorkoutEntry) -> Unit, o
             }
             watch = null
         }
+    }
+}
+
+/** Tombol kecil bulat untuk menggeser urutan entry (↑ / ↓). */
+@Composable
+private fun OrderButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(if (enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+        )
     }
 }
 

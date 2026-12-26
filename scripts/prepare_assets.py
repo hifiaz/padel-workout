@@ -98,7 +98,50 @@ def main() -> int:
             except Exception:
                 pass  # klip tidak ada di repo: fallback web tetap jalan
     print(f"  {ok} klip terunduh (yang gagal → pemain web)")
+
+    # Equipment: AAR membaca data/equipment/<prop>.bin + .json untuk setiap
+    # nama di header klip (prop, pieces, rigid, stationary). Tanpa folder ini
+    # ExerciseLibrary.files$player melempar FileNotFoundException dan pemain
+    # jatuh ke fallback web.
+    need = equipment_needed(clips_dir)
+    print(f"Equipment dibutuhkan {len(need)} item (dari header klip) ...")
+    eq_dir = os.path.join(out, "equipment")
+    os.makedirs(eq_dir, exist_ok=True)
+    eq_ok = 0
+    for name in sorted(need):
+        for suf in (".json", ".bin"):
+            try:
+                blob = fetch(f"{RAW}/data/equipment/{name}{suf}")
+                with open(os.path.join(eq_dir, name + suf), "wb") as f:
+                    f.write(blob)
+                eq_ok += 1
+            except Exception:
+                pass
+    print(f"  {eq_ok} file equipment terunduh ({len(need) * 2 - eq_ok} tidak ada di repo)")
     return 0
+
+
+def equipment_needed(clips_dir: str) -> set:
+    """Nama equipment (prop/pieces/rigid/stationary) yang disebut header klip."""
+    import glob
+    import struct
+
+    dec = json.JSONDecoder()
+    need = set()
+    for f in sorted(glob.glob(os.path.join(clips_dir, "*.bin"))):
+        b = open(f, "rb").read()
+        if b[:4] != b"TTF1":
+            continue
+        ln = struct.unpack("<I", b[4:8])[0]
+        h, _ = dec.raw_decode(b[8:8 + ln].decode("utf-8", "ignore").lstrip())
+        for k in ("prop", "stationary"):
+            if h.get(k):
+                need.add(h[k])
+        for k in ("pieces", "rigid"):
+            for x in h.get(k) or []:
+                if isinstance(x, str):
+                    need.add(x)
+    return need
 
 
 if __name__ == "__main__":

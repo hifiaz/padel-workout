@@ -115,3 +115,46 @@ class WorkoutRepositoryTest {
         assertEquals(false, r.isFavorite("push-up").first())
     }
 }
+
+class WorkoutRepositoryUpdateTest {
+    private fun repo(): WorkoutRepository {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        PadelDb.Schema.create(driver)
+        return WorkoutRepository(PadelDb(driver))
+    }
+
+    @Test
+    fun updateWorkoutRewritesNameDateEntriesAndDuration() = runTest {
+        val r = repo()
+        val id = r.addWorkout("Lama", "2026-12-25", null, "builder", "[]", 100)
+
+        r.updateWorkout(
+            id = id,
+            name = "Baru",
+            dateIso = "2026-12-26",
+            entriesJson = """[{"exerciseId":"box-jump","sets":4}]""",
+            totalSeconds = 300,
+        )
+
+        val w = r.workouts().first().single()
+        assertEquals("Baru", w.name)
+        assertEquals("2026-12-26", w.date)
+        assertEquals("""[{"exerciseId":"box-jump","sets":4}]""", w.entriesJson)
+        assertEquals(300L, w.totalSeconds)
+    }
+
+    @Test
+    fun updateWorkoutDoesNotCreateNewRow() = runTest {
+        val r = repo()
+        val id = r.addWorkout("A", "2026-12-25", null, "builder", "[]", 100)
+        r.updateWorkout(id, "B", "2026-12-26", "[]", 200)
+        assertEquals(1, r.workoutCount().first())
+    }
+
+    @Test
+    fun updateMissingIdIsNoOp() = runTest {
+        val r = repo()
+        r.updateWorkout(999L, "X", "2026-12-26", "[]", 1)
+        assertEquals(0, r.workoutCount().first())
+    }
+}

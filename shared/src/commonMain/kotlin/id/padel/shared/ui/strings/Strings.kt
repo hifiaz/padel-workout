@@ -53,6 +53,10 @@ object Strings {
     val playerTitle: String get() = id("3D Preview", "Pratinjau 3D")
     val playerWatch: String get() = id("Watch 3D", "Tonton 3D")
     val playerTapToWatch: String get() = id("Tap to watch 3D", "Ketuk untuk 3D")
+    val player3dUnavailable: String get() = id(
+        "3D clip for this exercise is not bundled on this device yet. Use View on web to watch it.",
+        "Klip 3D latihan ini belum tersedia di perangkat ini. Pakai Lihat di web untuk menontonnya.",
+    )
 
     // Onboarding
     val onb1Title: String get() = id("600+ exercises in 3D", "600+ latihan dalam 3D")
@@ -170,4 +174,29 @@ object Strings {
     val languageSetting: String get() = id("Language", "Bahasa")
     val cancel: String get() = id("Cancel", "Batal")
     val ok: String get() = id("OK", "OK")
+
+    // Builder — sambungan alur (tambah dari pustaka, tersimpan, mulai)
+    val builderAddFromLibrary: String get() = id("＋  Add from Library", "＋  Tambah dari Pustaka")
+    val builderAddFromLibraryHint: String get() = id(
+        "Pick exercises to add to this workout — the library shows the 3D button only for clips available on your phone.",
+        "Pilih latihan untuk ditambahkan ke latihan ini — pustaka hanya menampilkan tombol 3D untuk klip yang tersedia di HP.",
+    )
+    val builderPickMode: String get() = id("Add to workout", "Tambah ke latihan")
+    val builderPickDone: String get() = id("Done", "Selesai")
+    val builderSavedTitle: String get() = id("Saved workouts", "Latihan tersimpan")
+    val builderSavedEmpty: String get() = id(
+        "Nothing saved yet. Build a workout above and hit Save.",
+        "Belum ada yang tersimpan. Susun latihan di atas lalu tekan Simpan.",
+    )
+    val builderStart: String get() = id("▶  Start", "▶  Mulai")
+    val builderEdit: String get() = id("Edit", "Ubah")
+    val builderDelete: String get() = id("Delete", "Hapus")
+    val builderMoveUp: String get() = id("Move up", "Naikkan")
+    val builderMoveDown: String get() = id("Move down", "Turunkan")
+    val builderAdded: String get() = id("Added to workout", "Ditambahkan ke latihan")
+    val builderView: String get() = id("View", "Lihat")
+    fun builderSummaryLine(exercises: Int, minutes: Long): String =
+        if (language == AppLanguage.INDONESIAN) "$exercises latihan · ±$minutes mnt"
+        else "$exercises exercises · ~$minutes min"
+    val progressStart: String get() = id("▶  Start", "▶  Mulai")
 }

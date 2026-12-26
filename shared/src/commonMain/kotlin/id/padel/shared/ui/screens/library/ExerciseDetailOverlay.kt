@@ -47,6 +47,7 @@ import id.padel.shared.ui.strings.Strings
 fun ExerciseDetailOverlay(
     exercise: Exercise,
     isFavorite: Boolean,
+    playable3d: Boolean,
     onToggleFavorite: () -> Unit,
     onDismiss: () -> Unit,
     onOpenPlayer: () -> Unit,
@@ -126,20 +127,28 @@ fun ExerciseDetailOverlay(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                // Aksi utama: tombol bola — buka pemain 3D
-                Button(
-                    onClick = onOpenPlayer,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
+                // Aksi utama: tombol bola — buka pemain 3D hanya bila klip tersedia
+                if (playable3d) {
+                    Button(
+                        onClick = onOpenPlayer,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Text(
+                            "▶  " + Strings.playerTapToWatch,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else {
                     Text(
-                        "▶  " + Strings.playerTapToWatch,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        Strings.player3dUnavailable,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.height(4.dp))
@@ -148,6 +157,14 @@ fun ExerciseDetailOverlay(
                         Text(if (isFavorite) Strings.removeFavorite else Strings.addFavorite)
                     }
                     TextButton(onClick = {
+                        UrlPending.open(PlayerModel.webUrl(exercise.toPlayerModel(), PlayerSex.MALE))
+                    }) {
+                        Text(Strings.viewOnWeb)
+                    }
+                }
+                // Aksi sekunder: tambahkan latihan ini ke draft latihan kustom.
+                Button(
+                    onClick = {
                         BuilderDraft.addOrUpdate(
                             WorkoutEntry(
                                 exerciseId = exercise.id,
@@ -157,14 +174,19 @@ fun ExerciseDetailOverlay(
                             ),
                         )
                         onDismiss()
-                    }) {
-                        Text(Strings.builderAdd)
-                    }
-                    TextButton(onClick = {
-                        UrlPending.open(PlayerModel.webUrl(exercise.toPlayerModel(), PlayerSex.MALE))
-                    }) {
-                        Text(Strings.viewOnWeb)
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    Text(
+                        Strings.builderAddFromLibrary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
         }
