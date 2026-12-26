@@ -90,4 +90,28 @@ class WorkoutRepositoryTest {
         assertEquals("""[{"x":1}]""", w.entriesJson)
         assertEquals(1234L, w.totalSeconds)
     }
+
+    @Test
+    fun favoritesStartEmpty() = runTest {
+        assertTrue(repo().favoriteIds().first().isEmpty())
+    }
+
+    @Test
+    fun toggleFavoriteAddsAndRemoves() = runTest {
+        val r = repo()
+        r.toggleFavorite("box-jump")
+        assertEquals(setOf("box-jump"), r.favoriteIds().first())
+        r.toggleFavorite("pallof-press")
+        assertEquals(setOf("box-jump", "pallof-press"), r.favoriteIds().first())
+        r.toggleFavorite("box-jump")
+        assertEquals(setOf("pallof-press"), r.favoriteIds().first())
+    }
+
+    @Test
+    fun isFavoriteFlowPerExercise() = runTest {
+        val r = repo()
+        r.toggleFavorite("box-jump")
+        assertTrue(r.isFavorite("box-jump").first())
+        assertEquals(false, r.isFavorite("push-up").first())
+    }
 }

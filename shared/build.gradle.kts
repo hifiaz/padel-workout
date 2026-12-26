@@ -12,7 +12,10 @@ plugins {
 kotlin {
     androidLibrary {
         namespace = "id.padel.shared"
-        compileSdk = 36
+        compileSdk {
+            // CMP 1.13 menuntut compile against Android 37.1
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 26
 
         compilerOptions {
@@ -37,7 +40,6 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.foundation)
             implementation(compose.material3)
-            implementation(compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
@@ -55,7 +57,9 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver)
-            implementation(files("libs/exercise-player.aar"))
+            // classes.jar dari exercise-player.aar (AAR murni classes, tanpa resource).
+            // AAR lokal tak boleh jadi dep library module; AAR utuh dipasang di androidApp.
+            implementation(files("android/libs/exercise-player-classes.jar"))
         }
 
         iosMain.dependencies {

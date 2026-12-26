@@ -62,6 +62,23 @@ class WorkoutRepository(private val db: PadelDb) {
         db.padelQueries.deleteWorkout(id)
     }
 
+    fun favoriteIds(): Flow<Set<String>> =
+        db.padelQueries.selectAllFavorites().asFlow().map { query ->
+            query.executeAsList().toSet()
+        }
+
+    fun isFavorite(exerciseId: String): Flow<Boolean> =
+        db.padelQueries.isFavorite(exerciseId).asFlow().map { it.executeAsOne() > 0 }
+
+    fun toggleFavorite(exerciseId: String) {
+        val count = db.padelQueries.isFavorite(exerciseId).executeAsOne()
+        if (count > 0) {
+            db.padelQueries.deleteFavorite(exerciseId)
+        } else {
+            db.padelQueries.insertFavorite(exerciseId, currentEpochMillis())
+        }
+    }
+
     fun setSetting(key: String, value: String) {
         db.padelQueries.upsertSetting(key, value)
     }

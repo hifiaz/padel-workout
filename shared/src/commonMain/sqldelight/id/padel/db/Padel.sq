@@ -14,6 +14,11 @@ CREATE TABLE settings (
     value TEXT NOT NULL
 );
 
+CREATE TABLE favorite (
+    exerciseId TEXT PRIMARY KEY,
+    createdAt INTEGER NOT NULL
+);
+
 selectAllWorkouts:
 SELECT * FROM workout ORDER BY createdAt DESC, id DESC;
 
@@ -41,3 +46,15 @@ SELECT last_insert_rowid();
 
 selectWorkoutsByDate:
 SELECT * FROM workout WHERE date = ? ORDER BY createdAt DESC;
+
+selectAllFavorites:
+SELECT exerciseId FROM favorite ORDER BY createdAt DESC;
+
+insertFavorite:
+INSERT OR REPLACE INTO favorite(exerciseId, createdAt) VALUES (?, ?);
+
+deleteFavorite:
+DELETE FROM favorite WHERE exerciseId = ?;
+
+isFavorite:
+SELECT COUNT(*) FROM favorite WHERE exerciseId = ?;
