@@ -85,6 +85,8 @@ object Strings {
     val builderRest: String get() = id("Rest (sec)", "Istirahat (detik)")
     val builderRemove: String get() = id("Remove", "Hapus")
     val builderSaved: String get() = id("Workout saved", "Latihan tersimpan")
+    val builderDate: String get() = id("Date (YYYY-MM-DD)", "Tanggal (YYYY-MM-DD)")
+    val builderDefaultName: String get() = id("My workout", "Latihanku")
 
     // Progress
     val progressTitle: String get() = id("Your Progress", "Progres Kamu")
@@ -93,6 +95,8 @@ object Strings {
     val progressHistory: String get() = id("History", "Riwayat")
     val progressMinutes: String get() = id("min", "mnt")
     val progressDelete: String get() = id("Delete", "Hapus")
+    val progressWorkouts: String get() = id("workouts", "latihan")
+    val exercisesCount: String get() = id("exercises", "latihan")
 
     // Finish
     val finishTitle: String get() = id("Session complete!", "Sesi selesai!")
