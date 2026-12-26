@@ -1,0 +1,106 @@
+package id.padel.shared.ui.strings
+
+import id.padel.shared.data.repo.AppLanguage
+
+/**
+ * String UI ID/EN. Default Indonesia; [language] di-set dari SettingsRepository
+ * saat aplikasi start dan di-update saat user ganti bahasa.
+ */
+object Strings {
+    var language: AppLanguage = AppLanguage.INDONESIAN
+
+    private fun id(en: String, idn: String): String =
+        if (language == AppLanguage.INDONESIAN) idn else en
+
+    // Tab
+    val tabHome: String get() = id("Home", "Beranda")
+    val tabLibrary: String get() = id("Library", "Pustaka")
+    val tabPrograms: String get() = id("Programs", "Program")
+    val tabProgress: String get() = id("Progress", "Progres")
+    val tabBuilder: String get() = id("Builder", "Buat")
+
+    // Home
+    val appName: String get() = id("Padel Workout", "Padel Workout")
+    val greetingMorning: String get() = id("Good morning", "Selamat pagi")
+    val greetingAfternoon: String get() = id("Good afternoon", "Selamat siang")
+    val greetingEvening: String get() = id("Good evening", "Selamat malam")
+    val recommendedProgram: String get() = id("Recommended for you", "Rekomendasi untukmu")
+    val yourLevel: String get() = id("Your level", "Level kamu")
+    val levelBeginner: String get() = id("Beginner", "Pemula")
+    val levelIntermediate: String get() = id("Intermediate", "Menengah")
+    val levelAdvanced: String get() = id("Advanced", "Lanjut")
+    val chooseLevel: String get() = id("Choose level", "Pilih level")
+    val workoutsDone: String get() = id("Workouts done", "Latihan selesai")
+    val totalMinutes: String get() = id("Total minutes", "Total menit")
+    val favorites: String get() = id("Favorites", "Favorit")
+    val startNow: String get() = id("Start now", "Mulai sekarang")
+    val viewAll: String get() = id("View all", "Lihat semua")
+
+    // Library
+    val searchHint: String get() = id("Search exercise...", "Cari latihan...")
+    val allCategories: String get() = id("All", "Semua")
+    val noResults: String get() = id("No exercises found", "Tidak ada latihan")
+    val category: String get() = id("Category", "Kategori")
+    val muscles: String get() = id("Muscles", "Otot")
+    val equipment: String get() = id("Equipment", "Peralatan")
+    val mistakes: String get() = id("Common mistakes", "Kesalahan umum")
+    val startExercise: String get() = id("Start", "Mulai")
+    val addFavorite: String get() = id("Add to favorites", "Tambah favorit")
+    val removeFavorite: String get() = id("Remove from favorites", "Hapus favorit")
+    val viewOnWeb: String get() = id("View on web", "Lihat di web")
+
+    // Player
+    val playerSpeed: String get() = id("Speed", "Kecepatan")
+    val playerModelMale: String get() = id("Male", "Pria")
+    val playerModelFemale: String get() = id("Female", "Wanita")
+    val showMistake: String get() = id("Show mistake", "Tunjukkan kesalahan")
+    val correctForm: String get() = id("Correct form", "Form yang benar")
+
+    // Programs
+    val programsTitle: String get() = id("Padel Programs", "Program Padel")
+    val sessions: String get() = id("sessions", "sesi")
+    val exercises: String get() = id("exercises", "latihan")
+    val startSession: String get() = id("Start session", "Mulai sesi")
+    val programDescLowerBody: String
+        get() = id("Power and lateral speed for explosive court movement", "Daya dan kecepatan lateral untuk gerakan eksplosif di lapangan")
+    val programDescCore: String
+        get() = id("Rotational strength and stability for smashes and bandejas", "Kekuatan rotasi dan stabilitas untuk smash dan bandeja")
+    val programDescShoulder: String
+        get() = id("Shoulder health and injury prevention for overhead shots", "Kesehatan bahu dan pencegahan cedera untuk pukulan overhead")
+    val programDescFullBody: String
+        get() = id("Complete strength base for padel players", "Fondasi kekuatan lengkap untuk pemain padel")
+    val programDescWarmup: String
+        get() = id("Mobility and warm-up routine before playing", "Rutinitas mobilitas dan pemanasan sebelum bermain")
+
+    // Builder
+    val builderTitle: String get() = id("Custom Workout", "Latihan Kustom")
+    val builderName: String get() = id("Workout name", "Nama latihan")
+    val builderAdd: String get() = id("Add exercise", "Tambah latihan")
+    val builderEmpty: String get() = id("No exercises yet. Add from the library.", "Belum ada latihan. Tambahkan dari pustaka.")
+    val builderSave: String get() = id("Save workout", "Simpan latihan")
+    val builderSets: String get() = id("Sets", "Set")
+    val builderReps: String get() = id("Reps / seconds", "Reps / detik")
+    val builderRest: String get() = id("Rest (sec)", "Istirahat (detik)")
+    val builderRemove: String get() = id("Remove", "Hapus")
+    val builderSaved: String get() = id("Workout saved", "Latihan tersimpan")
+
+    // Progress
+    val progressTitle: String get() = id("Your Progress", "Progres Kamu")
+    val progressEmpty: String get() = id("No workouts yet. Finish your first session!", "Belum ada latihan. Selesaikan sesi pertamamu!")
+    val progressThisWeek: String get() = id("This week", "Minggu ini")
+    val progressHistory: String get() = id("History", "Riwayat")
+    val progressMinutes: String get() = id("min", "mnt")
+    val progressDelete: String get() = id("Delete", "Hapus")
+
+    // Finish
+    val finishTitle: String get() = id("Session complete!", "Sesi selesai!")
+    val finishDuration: String get() = id("Duration", "Durasi")
+    val finishSave: String get() = id("Save session", "Simpan sesi")
+    val finishDiscard: String get() = id("Discard", "Buang")
+
+    // Misc
+    val back: String get() = id("Back", "Kembali")
+    val languageSetting: String get() = id("Language", "Bahasa")
+    val cancel: String get() = id("Cancel", "Batal")
+    val ok: String get() = id("OK", "OK")
+}
