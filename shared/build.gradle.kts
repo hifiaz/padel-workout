@@ -59,7 +59,7 @@ kotlin {
             implementation(libs.sqldelight.android.driver)
             // classes.jar dari exercise-player.aar (AAR murni classes, tanpa resource).
             // AAR lokal tak boleh jadi dep library module; AAR utuh dipasang di androidApp.
-            implementation(files("android/libs/exercise-player-classes.jar"))
+            compileOnly(files("android/libs/exercise-player-classes.jar"))
         }
 
         iosMain.dependencies {

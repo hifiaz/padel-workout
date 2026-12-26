@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Padel Workout" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- WebView fallback pemain 3D -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- AAR pemain menuntut API 31; aplikasi jalan di 26+ dengan fallback web
+         (guard Build.VERSION.SDK_INT di ThreeDPlayer.android). -->
+    <uses-sdk tools:overrideLibrary="app.talktofit.exerciseplayer" />
+
+    <application
+        android:label="Padel Workout"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.PadelWorkout"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

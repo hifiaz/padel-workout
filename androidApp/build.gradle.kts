@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "id.padel.android"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "id.padel.android"
@@ -35,6 +37,9 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.koin.android)
+    // AAR pemain 3D (API 31+); fallback web otomatis di bawah itu
+    implementation(files("libs/exercise-player.aar"))
     implementation(compose.material3)
     implementation(compose.foundation)
     implementation(compose.runtime)
