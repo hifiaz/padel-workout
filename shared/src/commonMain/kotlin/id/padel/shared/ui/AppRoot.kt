@@ -14,6 +14,7 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import id.padel.shared.ui.navigation.PadelIcons
 import id.padel.shared.ui.navigation.PadelTab
+import id.padel.shared.ui.platform.LaunchedUrlWatcher
 import id.padel.shared.ui.screens.builder.BuilderTab
 import id.padel.shared.ui.screens.home.HomeTab
 import id.padel.shared.ui.screens.library.LibraryTab
@@ -28,6 +29,7 @@ import id.padel.shared.ui.strings.Strings
 @Composable
 fun AppRoot() {
     TabNavigator(HomeTab) { navigator ->
+        LaunchedUrlWatcher()
         Scaffold(
             bottomBar = { PadelBottomBar() },
         ) { innerPadding ->
