@@ -23,10 +23,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,273 +39,196 @@ import id.padel.shared.data.ExerciseNames
 import id.padel.shared.data.repo.WorkoutRecord
 import id.padel.shared.di.appKoin
 import id.padel.shared.domain.EntriesCodec
+import id.padel.shared.domain.RepsSpec
+import id.padel.shared.domain.RepsSpecCodec
 import id.padel.shared.domain.WorkoutEntry
 import id.padel.shared.ui.builder.BuilderDraft
 import id.padel.shared.ui.builder.BuilderPicker
 import id.padel.shared.ui.components.BallButton
-import id.padel.shared.domain.RepsSpec
-import id.padel.shared.domain.RepsSpecCodec
-import id.padel.shared.ui.navigation.PadelIcons
-import id.padel.shared.ui.navigation.PadelTab
-import id.padel.shared.ui.theme.OnBall
+import id.padel.shared.ui.navigation.PadelTabs
 import id.padel.shared.ui.player.canPlay3d
 import id.padel.shared.ui.strings.Strings
 import id.padel.shared.ui.theme.BallLime
 import id.padel.shared.ui.theme.NetLine
-import kotlinx.coroutines.launch
+import id.padel.shared.ui.theme.OnBall
 
 /**
- * Tab Builder: susun latihan kustom dari draft (diisi dari Pustaka/Program),
- * edit sets/reps/rest per entry, simpan ke repo sebagai workout.
- * Setiap entry punya tombol "3D ▶" untuk menonton bentuk latihan.
- *
- * Alur (pola Hevy/Strong):
- *  - "＋ Tambah dari Pustaka" → pindah ke tab Pustaka dalam mode pilih.
- *  - Daftar "Latihan tersimpan": ▶ Mulai (play berurutan), Ubah, Hapus.
- *  - Baris draft bisa digeser ↑↓ untuk mengubah urutan.
+ * Editor latihan kustom (dipindah dari tab Buat ke tab Progres).
+ * Susun draft dari Pustaka/Program, atur set/reps/istirahat per entry, simpan.
+ * Dipanggil dari Progres sebagai layar penuh di dalam tab; onClose = kembali ke Progres.
  */
-object BuilderTab {
+@Composable
+fun BuilderEditor(onClose: () -> Unit, onSaved: () -> Unit) {
+    val workouts = remember { appKoin().get<id.padel.shared.data.repo.WorkoutRepository>() }
+    val catalog = remember { appKoin().get<id.padel.shared.data.ExerciseCatalog>() }
+    val navigator = LocalTabNavigator.current
 
-    @Composable
-    fun Content() {
-        val workouts = remember { appKoin().get<id.padel.shared.data.repo.WorkoutRepository>() }
-        val catalog = remember { appKoin().get<id.padel.shared.data.ExerciseCatalog>() }
-        val navigator = LocalTabNavigator.current
-        val libraryTab = PadelTab({ Strings.tabLibrary }, PadelIcons.Library) {
-            id.padel.shared.ui.screens.library.LibraryTab.Content()
-        }
+    val draft by BuilderDraft.state.collectAsState()
+    var name by remember { mutableStateOf(draft.name) }
+    var dateIso by remember { mutableStateOf(draft.dateIso.ifBlank { todayIso() }) }
 
-        val draft by BuilderDraft.state.collectAsState()
-        var name by remember { mutableStateOf(draft.name) }
-        var dateIso by remember { mutableStateOf(draft.dateIso.ifBlank { todayIso() }) }
-        var savedMsg by remember { mutableStateOf(false) }
+    // Sinkronkan field teks saat draft diubah dari luar (Program / edit tersimpan).
+    LaunchedEffect(draft.name) { if (draft.name != name) name = draft.name }
+    LaunchedEffect(draft.dateIso) {
+        if (draft.dateIso.isNotBlank() && draft.dateIso != dateIso) dateIso = draft.dateIso
+    }
 
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
-        val records by remember { workouts.workouts() }.collectAsState(initial = emptyList())
+    val editingId = draft.editingId
 
-        // Sinkronkan field teks saat draft diubah dari luar (Program / edit tersimpan).
-        LaunchedEffect(draft.name) { if (draft.name != name) name = draft.name }
-        LaunchedEffect(draft.dateIso) {
-            if (draft.dateIso.isNotBlank() && draft.dateIso != dateIso) dateIso = draft.dateIso
-        }
-
-        val editingId = draft.editingId
-
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        Strings.tabBuilder,
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (editingId != null) {
-                        Text(
-                            "✕",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable {
-                                    BuilderDraft.clear()
-                                    name = ""
-                                    dateIso = todayIso()
-                                    savedMsg = false
-                                }
-                                .padding(8.dp),
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it; BuilderDraft.setName(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(Strings.builderName) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BallLime,
-                        unfocusedBorderColor = NetLine,
-                    ),
-                )
-                OutlinedTextField(
-                    value = dateIso,
-                    onValueChange = { dateIso = it; BuilderDraft.setDate(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(Strings.builderDate) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BallLime,
-                        unfocusedBorderColor = NetLine,
-                    ),
-                )
-
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    Strings.builderHelp,
-                    style = MaterialTheme.typography.bodySmall,
+                    "←  " + Strings.back,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        BuilderPicker.stop()
+                        onClose()
+                    }.padding(vertical = 4.dp),
+                )
+                Spacer(Modifier.weight(1f))
+                if (editingId != null) {
+                    Text(
+                        "✕",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable {
+                                BuilderDraft.clear()
+                                name = ""
+                                dateIso = todayIso()
+                            }
+                            .padding(8.dp),
+                    )
+                }
+            }
+            Text(Strings.builderEditorTitle, style = MaterialTheme.typography.headlineMedium)
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it; BuilderDraft.setName(it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(Strings.builderName) },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = BallLime,
+                    unfocusedBorderColor = NetLine,
+                ),
+            )
+            OutlinedTextField(
+                value = dateIso,
+                onValueChange = { dateIso = it; BuilderDraft.setDate(it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(Strings.builderDate) },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = BallLime,
+                    unfocusedBorderColor = NetLine,
+                ),
+            )
+
+            Text(
+                Strings.builderHelp,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // CTA utama — selalu ada, baik saat draft kosong maupun berisi.
+            BallButton(
+                label = Strings.builderAddFromLibrary,
+                onClick = {
+                    BuilderPicker.start()
+                    navigator.current = PadelTabs.library
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (draft.entries.isEmpty()) {
+                Text(
+                    Strings.builderEmpty,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-
-                // CTA utama — selalu ada, baik saat draft kosong maupun berisi.
-                BallButton(
-                    label = Strings.builderAddFromLibrary,
-                    onClick = {
-                        BuilderPicker.start()
-                        navigator.current = libraryTab
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                if (draft.entries.isEmpty()) {
-                    Text(
-                        Strings.builderEmpty,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
+        }
 
-            LazyColumn(
-                Modifier.weight(1f).padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
-            ) {
-                items(draft.entries, key = { it.exerciseId }) { entry ->
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    ) {
-                        EntryEditor(
-                            entry = entry,
-                            index = draft.entries.indexOfFirst { it.exerciseId == entry.exerciseId },
-                            count = draft.entries.size,
-                            onChange = { BuilderDraft.addOrUpdate(it) },
-                            onRemove = { BuilderDraft.remove(entry.exerciseId) },
-                            catalog = catalog,
-                            onMoveUp = { BuilderDraft.moveUp(entry.exerciseId) },
-                            onMoveDown = { BuilderDraft.moveDown(entry.exerciseId) },
-                        )
-                    }
-                }
-
-                // Daftar latihan tersimpan — hasil simpan terlihat & bisa diputar ulang.
-                item(key = "saved-header") {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        Strings.builderSavedTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
-                if (records.isEmpty()) {
-                    item(key = "saved-empty") {
-                        Text(
-                            Strings.builderSavedEmpty,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    items(records, key = { it.id }) { record ->
-                        val entries = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson) }
-                        SavedWorkoutCard(
-                            record = record,
-                            catalog = catalog,
-                            onStart = {
-                                // Mulai sesi berjalan: latihan satu per satu.
-                                id.padel.shared.ui.session.SessionController.start(record.name, entries)
-                            },
-                            onEdit = {
-                                BuilderDraft.edit(
-                                    id = record.id,
-                                    name = record.name,
-                                    dateIso = record.date,
-                                    entries = EntriesCodec.decode(record.entriesJson),
-                                )
-                                savedMsg = false
-                            },
-                            onDelete = { workouts.deleteWorkout(record.id) },
-                        )
-                    }
-                }
-            }
-
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BallButton(
-                    label = Strings.builderSave,
-                    onClick = {
-                        if (draft.entries.isNotEmpty()) {
-                            val entriesJson = EntriesCodec.encode(draft.entries)
-                            val total = estimateSeconds(draft.entries)
-                            val resolvedName = name.ifBlank { Strings.builderDefaultName }
-                            if (editingId != null) {
-                                workouts.updateWorkout(
-                                    id = editingId,
-                                    name = resolvedName,
-                                    dateIso = dateIso,
-                                    entriesJson = entriesJson,
-                                    totalSeconds = total,
-                                )
-                            } else {
-                                workouts.addWorkout(
-                                    name = resolvedName,
-                                    dateIso = dateIso,
-                                    programId = null,
-                                    source = "builder",
-                                    entriesJson = entriesJson,
-                                    totalSeconds = total,
-                                )
-                            }
-                            BuilderDraft.clear()
-                            name = ""
-                            dateIso = todayIso()
-                            savedMsg = true
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                if (savedMsg) {
-                    Text(
-                        Strings.builderSaved,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = BallLime,
-                        modifier = Modifier.padding(bottom = 8.dp),
+        LazyColumn(
+            Modifier.weight(1f).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
+        ) {
+            items(draft.entries, key = { it.exerciseId }) { entry ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    EntryEditor(
+                        entry = entry,
+                        index = draft.entries.indexOfFirst { it.exerciseId == entry.exerciseId },
+                        count = draft.entries.size,
+                        onChange = { BuilderDraft.addOrUpdate(it) },
+                        onRemove = { BuilderDraft.remove(entry.exerciseId) },
+                        catalog = catalog,
+                        onMoveUp = { BuilderDraft.moveUp(entry.exerciseId) },
+                        onMoveDown = { BuilderDraft.moveDown(entry.exerciseId) },
                     )
                 }
             }
         }
 
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BallButton(
+                label = Strings.builderSave,
+                onClick = {
+                    if (draft.entries.isNotEmpty()) {
+                        val entriesJson = EntriesCodec.encode(draft.entries)
+                        val total = estimateSeconds(draft.entries)
+                        val resolvedName = name.ifBlank { Strings.builderDefaultName }
+                        if (editingId != null) {
+                            workouts.updateWorkout(
+                                id = editingId,
+                                name = resolvedName,
+                                dateIso = dateIso,
+                                entriesJson = entriesJson,
+                                totalSeconds = total,
+                            )
+                        } else {
+                            workouts.addWorkout(
+                                name = resolvedName,
+                                dateIso = dateIso,
+                                programId = null,
+                                source = "builder",
+                                entriesJson = entriesJson,
+                                totalSeconds = total,
+                            )
+                        }
+                        BuilderDraft.clear()
+                        name = ""
+                        dateIso = todayIso()
+                        onSaved()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(4.dp))
+        }
     }
-}
-
-/**
- * Buka latihan pertama yang klip 3D-nya tersedia dari workout tersimpan.
- * [playableId] = id latihan pertama yang lolos gate canPlay3d (dipilih di composable).
- */
-private suspend fun startSaved(
-    playableId: String?,
-    catalog: id.padel.shared.data.ExerciseCatalog,
-) {
-    val firstId = playableId ?: return
-    val exercise = catalog.getById(firstId) ?: return
-    id.padel.shared.ui.player.PlayerController.open(exercise)
 }
 
 /** Kartu latihan tersimpan: ringkasan + ▶ Mulai / Ubah / Hapus. */
 @Composable
-private fun SavedWorkoutCard(
+fun SavedWorkoutCard(
     record: WorkoutRecord,
     catalog: id.padel.shared.data.ExerciseCatalog,
     onStart: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val entryCount = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson).size }
     val minutes = remember(record.totalSeconds) { maxOf(1L, record.totalSeconds / 60) }
 
