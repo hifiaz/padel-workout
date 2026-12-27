@@ -79,7 +79,12 @@ class BundledEquipmentTest {
             (h["stationary"] as? String)?.let { names += it }
             for (key in listOf("pieces", "rigid")) {
                 (h[key] as? List<*>)?.forEach { item ->
-                    if (item is String) names += item
+                    // `rigid` = daftar nama string; `pieces` = [nama, x, y, z, qx, qy, qz, qw]
+                    // sehingga nama equipment ada di elemen pertama tiap array.
+                    when (item) {
+                        is String -> names += item
+                        is List<*> -> (item.firstOrNull() as? String)?.let { names += it }
+                    }
                 }
             }
             for (n in names) {

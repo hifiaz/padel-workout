@@ -52,8 +52,12 @@ def equipment_needed(clips_dir: str) -> set:
                 need.add(h[k])
         for k in ("pieces", "rigid"):
             for x in h.get(k) or []:
+                # `rigid` = daftar nama string; `pieces` = [nama, x, y, z, qx, qy, qz, qw]
+                # sehingga nama equipment ada di elemen pertama tiap array.
                 if isinstance(x, str):
                     need.add(x)
+                elif isinstance(x, list) and x and isinstance(x[0], str):
+                    need.add(x[0])
     return need
 
 
