@@ -51,6 +51,7 @@ fun ExerciseDetailOverlay(
     onToggleFavorite: () -> Unit,
     onDismiss: () -> Unit,
     onOpenPlayer: () -> Unit,
+    onAddedToMyWorkouts: () -> Unit = {},
 ) {
     val noRipple = remember { MutableInteractionSource() }
     Box(
@@ -173,6 +174,7 @@ fun ExerciseDetailOverlay(
                                 restSeconds = 60,
                             ),
                         )
+                        onAddedToMyWorkouts()
                         onDismiss()
                     },
                     modifier = Modifier.fillMaxWidth(),

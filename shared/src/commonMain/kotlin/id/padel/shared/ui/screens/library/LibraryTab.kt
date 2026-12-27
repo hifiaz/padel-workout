@@ -59,6 +59,13 @@ fun LibraryContent() {
     // Mode pilih: dipicu "＋ Tambah dari Pustaka" di Builder.
     val picking by id.padel.shared.ui.builder.BuilderPicker.active.collectAsState()
     var addedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var addedNotice by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(addedNotice) {
+        if (addedNotice) {
+            kotlinx.coroutines.delay(3000)
+            addedNotice = false
+        }
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -86,6 +93,14 @@ fun LibraryContent() {
                     )
                 }
             }
+        }
+        if (addedNotice) {
+            Text(
+                Strings.addedToMyWorkouts,
+                style = MaterialTheme.typography.labelMedium,
+                color = BallLime,
+                fontWeight = FontWeight.Bold,
+            )
         }
         if (picking) {
             Text(
@@ -169,6 +184,7 @@ fun LibraryContent() {
                     onToggleFavorite = { state.toggleFavorite(id) },
                     onDismiss = { state.selected.value = null },
                     onOpenPlayer = { playerFor.value = ex },
+                    onAddedToMyWorkouts = { addedNotice = true },
                 )
             }
         }
