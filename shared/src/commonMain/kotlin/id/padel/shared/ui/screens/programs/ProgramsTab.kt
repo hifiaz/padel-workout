@@ -16,6 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -31,8 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.padel.shared.data.ExerciseNames
 import id.padel.shared.data.PadelProgram
+import id.padel.shared.data.PROGRAM_LEVELS
 import id.padel.shared.data.ProgramEntry
 import id.padel.shared.data.padelPrograms
+import id.padel.shared.data.programsOfLevel
 import id.padel.shared.ui.builder.BuilderDraft
 import id.padel.shared.ui.components.BallButton
 import id.padel.shared.domain.WorkoutEntry
@@ -73,11 +78,24 @@ private fun ProgramsList(onOpen: (PadelProgram) -> Unit) {
             Text(Strings.tabPrograms, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(12.dp))
         }
+        var filter by remember { mutableStateOf<String?>(null) }
+        val options = listOf<String?>(null) + PROGRAM_LEVELS
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            options.forEachIndexed { i, lv ->
+                SegmentedButton(
+                    selected = filter == lv,
+                    onClick = { filter = lv },
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                    label = { Text(if (lv == null) Strings.programsFilterAll else lv) },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(padelPrograms(), key = { it.id }) { program ->
+            items(if (filter == null) padelPrograms() else programsOfLevel(filter!!), key = { it.id }) { program ->
                 Column(
                     Modifier
                         .fillMaxWidth()

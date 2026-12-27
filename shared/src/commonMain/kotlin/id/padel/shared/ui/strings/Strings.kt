@@ -86,6 +86,7 @@ object Strings {
 
     // Programs
     val programsTitle: String get() = id("Padel Programs", "Program Padel")
+    val programsFilterAll: String get() = id("All", "Semua")
     val sessions: String get() = id("sessions", "sesi")
     val exercises: String get() = id("exercises", "latihan")
     val startSession: String get() = id("Start session", "Mulai sesi")
