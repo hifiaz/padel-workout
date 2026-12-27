@@ -10,3 +10,5 @@ iosApp/iosApp.xcodeproj
 iosApp/Pods/
 shared/android/libs/*.aar
 androidApp/padel-release.jks
+
+.superpowers/

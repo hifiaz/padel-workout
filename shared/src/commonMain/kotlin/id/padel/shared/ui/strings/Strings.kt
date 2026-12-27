@@ -215,4 +215,29 @@ object Strings {
     val sessionRest: String get() = id("rest", "istirahat")
     val sessionDone: String get() = id("Close", "Tutup")
     fun sessionCounter(done: Int, total: Int): String = "$done / $total"
+
+    // Pengaturan
+    val settingsTitle: String get() = id("Settings", "Pengaturan")
+    val settingsLanguageSection: String get() = id("Language", "Bahasa")
+    val settingsLevelSection: String get() = id("Your level", "Level kamu")
+    val settingsAboutTitle: String get() = id("About", "Tentang aplikasi")
+    val settingsPrivacy: String get() = id("Privacy policy", "Kebijakan privasi")
+    val settingsSource: String get() = id("Source code on GitHub", "Kode sumber di GitHub")
+    fun appVersionLabel(version: String): String = id("Version $version", "Versi $version")
+
+    // Beranda baru
+    val todayWorkout: String get() = id("Today's workout", "Latihan hari ini")
+    val resumeTitle: String get() = id("Continue", "Lanjutkan")
+    fun resumeLast(name: String): String = id("Last: $name", "Terakhir: $name")
+    val seeAllPrograms: String get() = id("See all →", "Lihat semua →")
+    val quickLibrary: String get() = id("Library", "Pustaka")
+    val quickPrograms: String get() = id("Programs", "Program")
+    fun quickLibrarySub(n: Int): String = id("$n exercises", "$n latihan")
+    fun quickProgramsSub(n: Int): String = id("$n programs", "$n program")
+
+    // Latihan Saya (Progres)
+    val myWorkoutsTitle: String get() = id("My workouts", "Latihan Saya")
+    val newWorkout: String get() = id("＋  New workout", "＋  Buat latihan baru")
+    val builderEditorTitle: String get() = id("Edit workout", "Susun latihan")
+    val addedToMyWorkouts: String get() = id("Added to My workouts · see Progress", "Ditambahkan ke Latihan Saya · lihat di Progres")
 }

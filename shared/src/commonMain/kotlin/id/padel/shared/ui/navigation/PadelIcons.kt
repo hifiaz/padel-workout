@@ -172,4 +172,31 @@ object PadelIcons {
             }
         }
     }
+
+    val Settings: ImageVector by lazy {
+        builder("Settings") {
+            path(
+                fill = SolidColor(Color.Black),
+                pathFillType = PathFillType.EvenOdd,
+            ) {
+                // lingkaran luar bergerigi 8 gigi
+                val outer = 11f
+                val inner = 8.6f
+                val hole = 3.4f
+                for (i in 0 until 16) {
+                    val angle = Math.PI.toFloat() * i / 8f - Math.PI.toFloat() / 16f
+                    val r = if (i % 2 == 0) outer else inner
+                    val x = 12f + r * kotlin.math.cos(angle)
+                    val y = 12f + r * kotlin.math.sin(angle)
+                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+                }
+                close()
+                moveTo(12f + hole, 12f)
+                lineTo(12f, 12f + hole)
+                lineTo(12f - hole, 12f)
+                lineTo(12f, 12f - hole)
+                close()
+            }
+        }
+    }
 }
