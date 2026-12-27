@@ -65,6 +65,7 @@ import id.padel.shared.ui.theme.OnBall
 fun PlayerScreen(exercise: Exercise, onClose: () -> Unit) {
     val model = remember(exercise.id) { exercise.toPlayerModel() }
     var sex by remember { mutableStateOf(PlayerSex.MALE) }
+    val femaleAvailable = id.padel.shared.ui.player.canPlaySex(exercise.id, PlayerSex.FEMALE)
     var playing by remember { mutableStateOf(true) } // autoplay: langsung jalan
     var speed by remember { mutableFloatStateOf(1f) }
     var mistake by remember { mutableStateOf<id.padel.shared.ui.player.PlayerMistake?>(null) }
@@ -132,6 +133,7 @@ fun PlayerScreen(exercise: Exercise, onClose: () -> Unit) {
                 mistake = mistake,
                 onMistake = { mistake = it },
                 onHide = { controlsVisible = false },
+                femaleAvailable = femaleAvailable,
             )
         }
 
@@ -184,6 +186,7 @@ private fun PlayerControlPanel(
     mistake: id.padel.shared.ui.player.PlayerMistake?,
     onMistake: (id.padel.shared.ui.player.PlayerMistake?) -> Unit,
     onHide: () -> Unit,
+    femaleAvailable: Boolean = true,
 ) {
     Column(
         Modifier
@@ -254,13 +257,15 @@ private fun PlayerControlPanel(
                     selectedFg = LineWhite,
                     modifier = Modifier.weight(1f),
                 ) { onSex(PlayerSex.MALE) }
-                SegmentChip(
-                    "♀ " + Strings.playerModelFemale,
-                    selected = sex == PlayerSex.FEMALE,
-                    selectedBg = CourtGlass.copy(alpha = 0.35f),
-                    selectedFg = LineWhite,
-                    modifier = Modifier.weight(1f),
-                ) { onSex(PlayerSex.FEMALE) }
+                if (femaleAvailable) {
+                    SegmentChip(
+                        "♀ " + Strings.playerModelFemale,
+                        selected = sex == PlayerSex.FEMALE,
+                        selectedBg = CourtGlass.copy(alpha = 0.35f),
+                        selectedFg = LineWhite,
+                        modifier = Modifier.weight(1f),
+                    ) { onSex(PlayerSex.FEMALE) }
+                }
             }
         }
 

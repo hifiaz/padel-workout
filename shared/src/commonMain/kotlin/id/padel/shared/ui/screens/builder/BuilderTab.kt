@@ -212,12 +212,12 @@ object BuilderTab {
                 } else {
                     items(records, key = { it.id }) { record ->
                         val entries = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson) }
-                        val playableId = entries.map { it.exerciseId }.firstOrNull { canPlay3d(it) }
                         SavedWorkoutCard(
                             record = record,
                             catalog = catalog,
                             onStart = {
-                                scope.launch { startSaved(playableId, catalog) }
+                                // Mulai sesi berjalan: latihan satu per satu.
+                                id.padel.shared.ui.session.SessionController.start(record.name, entries)
                             },
                             onEdit = {
                                 BuilderDraft.edit(

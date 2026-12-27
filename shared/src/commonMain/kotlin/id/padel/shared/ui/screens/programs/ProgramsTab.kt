@@ -154,22 +154,19 @@ private fun ProgramDetail(program: PadelProgram, onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(10.dp))
                     BallButton(label = "▶  " + Strings.startSession, onClick = {
-                        BuilderDraft.setName(programName(program))
-                        session.exercises.forEach {
-                            BuilderDraft.addOrUpdate(
+                        // Langsung mulai sesi berjalan: latihan 3D satu per satu.
+                        id.padel.shared.ui.session.SessionController.start(
+                            name = programName(program) + " — " +
+                                if (Strings.language == id.padel.shared.data.repo.AppLanguage.INDONESIAN) session.nameId else session.nameEn,
+                            entries = session.exercises.map {
                                 WorkoutEntry(
                                     exerciseId = it.exerciseId,
                                     sets = it.sets,
                                     repsOrSeconds = it.repsOrSeconds,
                                     restSeconds = it.restSeconds,
-                                ),
-                            )
-                        }
-                        // Langsung buka tab Builder agar user bisa edit & simpan
-                        navigator.current = id.padel.shared.ui.navigation.PadelTab(
-                            { Strings.tabBuilder },
-                            id.padel.shared.ui.navigation.PadelIcons.Plus,
-                        ) { id.padel.shared.ui.screens.builder.BuilderTab.Content() }
+                                )
+                            },
+                        )
                     })
                 }
             }

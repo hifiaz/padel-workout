@@ -39,3 +39,7 @@ actual fun ThreeDPlayer(
 /** iOS selalu bisa: pemain web WKWebView. */
 @Composable
 actual fun canPlay3d(exerciseId: String): Boolean = true
+
+/** iOS selalu bisa (web player). */
+@Composable
+actual fun canPlaySex(exerciseId: String, sex: PlayerSex): Boolean = true

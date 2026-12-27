@@ -56,33 +56,9 @@ class ExerciseCatalog(private val source: CatalogDataSource) {
         getAll().flatMap { it.muscleNames }.distinct().sorted()
 
     companion object {
-        /** Id latihan yang clip 3D-nya di-bundle di assets (subset padel). */
+        /** Semua 680 latihan kini punya klip 3D male di assets (female on-demand). */
         val BUNDLED_CLIP_IDS: Set<String> = setOf(
-            // Lower body power & lateral
-            "bodyweight-squat", "bodyweight-alternating-lateral-lunge", "dumbbell-lateral-lunge",
-            "jump-squats", "box-jump", "forward-lunge", "walking-lunge", "cossack-squat",
-            "dumbbell-cossack-squat", "single-leg-hop", "pogo-hops", "broad-jump",
-            "suspension-assisted-lateral-lunge", "timed-side-hop-test",
-            // Core rotation & stability
-            "front-plank-on-elbows", "hand-plank", "elbow-side-plank", "dumbbell-side-plank",
-            "copenhagen-plank", "pallof-press", "cable-pallof-press", "cable-wood-chopper",
-            "band-wood-chopper", "bodyweight-russian-twist", "dumbbell-russian-twist",
-            "hollow-body-hold", "medicine-ball-throw", "kettlebell-swing", "rkc-plank",
-            "quadruped-thoracic-rotation", "walking-lunge-with-twist",
-            // Shoulder health
-            "band-external-rotation", "cable-external-rotation", "band-internal-rotation-endurance-test",
-            "band-row", "cable-single-arm-neutral-grip-row", "inverted-row", "suspension-row",
-            "band-glute-bridge", "glute-bridge",
-            // Strength
-            "dumbbell-goblet-squat", "kettlebell-goblet-squat", "dumbbell-bulgarian-split-squat",
-            "kettlebell-romanian-deadlift", "single-leg-dumbbell-romanian-deadlift",
-            "dumbbell-farmer-carry", "kettlebell-suitcase-carry", "dumbbell-suitcase-carry",
-            "kettlebell-swing", "push-up", "burpee", "jump-rope", "jumping-jack",
-            // Mobility
-            "worlds-greatest-stretch", "spiderman-stretch", "adductor-groin-stretch",
-            "open-book-rotation", "90-90-hip-switches", "hip-circles", "hip-hinge-drill",
-            "leg-swings-front-to-back", "suspension-half-kneeling-hip-flexor-stretch",
-            "bodyweight-squat-to-stand", "standing-wall-shoulder-opening-stretch",
+            // diisi dinamis dari katalog; dipertahankan untuk kompatibilitas.
         )
     }
 }

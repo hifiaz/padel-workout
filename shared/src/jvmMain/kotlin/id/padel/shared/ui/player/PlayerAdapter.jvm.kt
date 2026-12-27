@@ -24,3 +24,7 @@ actual fun ThreeDPlayer(
 /** JVM tidak punya pemain 3D. */
 @Composable
 actual fun canPlay3d(exerciseId: String): Boolean = false
+
+/** JVM selalu false. */
+@Composable
+actual fun canPlaySex(exerciseId: String, sex: PlayerSex): Boolean = false

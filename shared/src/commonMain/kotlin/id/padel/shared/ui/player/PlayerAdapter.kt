@@ -27,3 +27,11 @@ expect fun ThreeDPlayer(
  */
 @Composable
 expect fun canPlay3d(exerciseId: String): Boolean
+
+/**
+ * Apakah klip untuk kelamin tertentu tersedia secara native?
+ * Android: hanya beberapa latihan yang punya klip female bundle.
+ * iOS/JVM: selalu true (iOS memakai web player).
+ */
+@Composable
+expect fun canPlaySex(exerciseId: String, sex: PlayerSex): Boolean

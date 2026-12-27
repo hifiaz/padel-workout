@@ -69,10 +69,12 @@ fun AppRoot() {
             }
         }
 
-        // Player 3D global: dirender SETELAH Scaffold sehingga menutupi
-        // seluruh layar (termasuk bottom bar).
+        // Sesi berjalan: latihan 3D satu per satu (menutupi seluruh layar).
+        val session by id.padel.shared.ui.session.SessionController.current.collectAsState()
         val playerExercise by PlayerController.current.collectAsState()
-        playerExercise?.let { ex ->
+        if (session != null) {
+            id.padel.shared.ui.screens.session.SessionScreen(exit = {})
+        } else playerExercise?.let { ex ->
             PlayerOverlay(exercise = ex, onClose = { PlayerController.close() })
         }
     }

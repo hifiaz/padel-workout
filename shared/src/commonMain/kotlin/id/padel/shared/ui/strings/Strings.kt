@@ -54,8 +54,8 @@ object Strings {
     val playerWatch: String get() = id("Watch 3D", "Tonton 3D")
     val playerTapToWatch: String get() = id("Tap to watch 3D", "Ketuk untuk 3D")
     val player3dUnavailable: String get() = id(
-        "3D clip for this exercise is not bundled on this device yet. Use View on web to watch it.",
-        "Klip 3D latihan ini belum tersedia di perangkat ini. Pakai Lihat di web untuk menontonnya.",
+        "3D preview needs Android 12 or newer. Use View on web to watch it.",
+        "Pratinjau 3D butuh Android 12 ke atas. Pakai Lihat di web untuk menontonnya.",
     )
 
     // Onboarding
@@ -178,8 +178,8 @@ object Strings {
     // Builder — sambungan alur (tambah dari pustaka, tersimpan, mulai)
     val builderAddFromLibrary: String get() = id("＋  Add from Library", "＋  Tambah dari Pustaka")
     val builderAddFromLibraryHint: String get() = id(
-        "Pick exercises to add to this workout — the library shows the 3D button only for clips available on your phone.",
-        "Pilih latihan untuk ditambahkan ke latihan ini — pustaka hanya menampilkan tombol 3D untuk klip yang tersedia di HP.",
+        "Pick exercises to add to this workout. Every exercise has a 3D preview.",
+        "Pilih latihan untuk ditambahkan ke latihan ini. Setiap latihan punya pratinjau 3D.",
     )
     val builderPickMode: String get() = id("Add to workout", "Tambah ke latihan")
     val builderPickDone: String get() = id("Done", "Selesai")
@@ -199,4 +199,20 @@ object Strings {
         if (language == AppLanguage.INDONESIAN) "$exercises latihan · ±$minutes mnt"
         else "$exercises exercises · ~$minutes min"
     val progressStart: String get() = id("▶  Start", "▶  Mulai")
+
+    // Sesi berjalan
+    val sessionExerciseOf: String get() = id("Exercise", "Latihan")
+    val sessionFinish: String get() = id("✓  Done", "✓  Selesai")
+    val sessionSkip: String get() = id("Skip", "Lewati")
+    val sessionNext: String get() = id("Next", "Lanjut")
+    val sessionQuit: String get() = id("Quit session", "Keluar sesi")
+    val sessionComplete: String get() = id("Session complete", "Sesi selesai")
+    val sessionCompleteBody: String get() = id(
+        "Great work! Your session was saved to Progress.",
+        "Kerja bagus! Sesi ini tersimpan di Progres.",
+    )
+    val sessionSets: String get() = id("sets", "set")
+    val sessionRest: String get() = id("rest", "istirahat")
+    val sessionDone: String get() = id("Close", "Tutup")
+    fun sessionCounter(done: Int, total: Int): String = "$done / $total"
 }

@@ -99,6 +99,19 @@ actual fun canPlay3d(exerciseId: String): Boolean {
     }
 }
 
+/** Klip kelamin tersedia di assets? (female hanya subset) */
+@Composable
+actual fun canPlaySex(exerciseId: String, sex: PlayerSex): Boolean {
+    val context = LocalContext.current
+    return remember(exerciseId, sex) {
+        if (Build.VERSION.SDK_INT < 31) return@remember false
+        val suffix = if (sex == PlayerSex.FEMALE) "female" else "male"
+        runCatching {
+            context.assets.list("data/clips")?.contains("$exerciseId-$suffix.bin") == true
+        }.getOrDefault(false)
+    }
+}
+
 @Composable
 private fun WebPlayerFallback(model: PlayerModel, sex: PlayerSex, modifier: Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
