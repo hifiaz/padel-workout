@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -50,7 +51,14 @@ object ProgramsTab {
 
     @Composable
     fun Content() {
+        val pending by ProgramsNav.pendingId.collectAsState()
         var open by remember { mutableStateOf<PadelProgram?>(null) }
+        LaunchedEffect(pending) {
+            if (pending != null) {
+                val targetId = ProgramsNav.consume()
+                open = padelPrograms().firstOrNull { it.id == targetId }
+            }
+        }
         open?.let { program ->
             ProgramDetail(program, onBack = { open = null })
         } ?: ProgramsList(onOpen = { open = it })
