@@ -244,6 +244,10 @@ object Strings {
     private fun pad2(n: Int): String = if (n < 10) "0$n" else "$n"
     fun reminderAt(hour: Int, minute: Int): String =
         id("At " + pad2(hour) + ":" + pad2(minute), "Pukul " + pad2(hour) + ":" + pad2(minute))
+    val settingsTimeChange: String get() = id("Change", "Ubah")
+    val settingsHour: String get() = id("Hour", "Jam")
+    val settingsMinute: String get() = id("Minute", "Menit")
+    val settingsOk: String get() = id("OK", "OK")
     fun streakDays(n: Int): String = id("$n-day streak", "$n hari berturut-turut")
     val streakStart: String get() = id("Start today", "Mulai hari ini")
     val streakNoHistory: String get() = id("Train today to start a streak", "Latihan hari ini untuk mulai streak")

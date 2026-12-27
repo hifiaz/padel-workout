@@ -53,6 +53,14 @@ fun AppRoot() {
     val language by settings.language.collectAsState()
     androidx.compose.runtime.LaunchedEffect(language) { Strings.language = language }
     val onboarded by settings.onboarded.collectAsState()
+    val reminderOn by settings.reminderEnabled.collectAsState()
+    val reminderTime by settings.reminderHourMinute.collectAsState()
+    // Pasang ulang pengingat harian setelah app dibuka (alarm hilang saat reboot).
+    androidx.compose.runtime.LaunchedEffect(onboarded, reminderOn, reminderTime) {
+        if (onboarded && reminderOn) {
+            id.padel.shared.ui.platform.DailyReminder.schedule(reminderTime.first, reminderTime.second)
+        }
+    }
 
     if (!onboarded) {
         OnboardingScreen(onDone = { settings.setOnboarded() })
