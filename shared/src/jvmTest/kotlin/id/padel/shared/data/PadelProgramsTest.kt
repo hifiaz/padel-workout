@@ -14,8 +14,8 @@ class PadelProgramsTest {
     }
 
     @Test
-    fun thereAreExactly5Programs() {
-        assertEquals(5, padelPrograms().size)
+    fun thereAreSeventeenPrograms() {
+        assertEquals(17, padelPrograms().size)
     }
 
     @Test
@@ -28,9 +28,37 @@ class PadelProgramsTest {
                 "shoulder-health",
                 "full-body-strength",
                 "warmup-mobility",
+                "speed-agility",
+                "grip-wrist-forearm",
+                "rotator-cuff-smash",
+                "knee-ankle-resilience",
+                "hip-mobility-deep",
+                "conditioning-court",
+                "anti-extension-core",
+                "glute-hip-power",
+                "explosive-upper-body",
+                "posterior-chain",
+                "balance-proprioception",
+                "recovery-desk-reset",
             ),
             ids,
         )
+    }
+
+    @Test
+    fun everyIdIsUniqueAndEveryLevelHasAtLeastTwo() {
+        val programs = padelPrograms()
+        assertEquals(programs.size, programs.map { it.id }.toSet().size)
+        assertEquals(programs.size, programs.map { it.nameEn }.toSet().size)
+        PROGRAM_LEVELS.forEach { level ->
+            assertTrue(programsOfLevel(level).size >= 2, "level $level kurang dari 2 program")
+        }
+    }
+
+    @Test
+    fun lookupByIdWorks() {
+        assertEquals("speed-agility", programById("speed-agility")!!.id)
+        assertEquals(null, programById("does-not-exist"))
     }
 
     @Test
