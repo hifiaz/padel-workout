@@ -2,6 +2,7 @@ package id.padel.shared.ui.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -162,14 +163,24 @@ fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
             )
         }
 
-        // Program Padel: daftar vertikal
+        // Program Padel: 3 teratas, sisanya lewat tab Program
         SectionHeader(Strings.programsTitle)
-        padelPrograms().forEach { p ->
+        padelPrograms().take(3).forEach { p ->
             ProgramRow(p, onClick = {
                 ProgramsNav.open(p.id)
                 navigator.current = PadelTabs.programs
             })
         }
+        Text(
+            Strings.seeAllPrograms,
+            style = MaterialTheme.typography.labelLarge,
+            color = BallLime,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { navigator.current = PadelTabs.programs }
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        )
     }
 }
 
