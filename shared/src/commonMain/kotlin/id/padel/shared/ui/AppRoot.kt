@@ -29,11 +29,13 @@ import id.padel.shared.di.appKoin
 import id.padel.shared.data.repo.SettingsRepository
 import id.padel.shared.ui.navigation.PadelIcons
 import id.padel.shared.ui.navigation.PadelTab
+import id.padel.shared.ui.navigation.PadelTabs
 import id.padel.shared.ui.platform.LaunchedUrlWatcher
 import id.padel.shared.ui.player.PlayerController
 import id.padel.shared.ui.screens.player.PlayerOverlay
-import id.padel.shared.ui.screens.builder.BuilderTab
+import id.padel.shared.ui.screens.home.HomeNav
 import id.padel.shared.ui.screens.home.HomeTab
+import id.padel.shared.ui.screens.settings.SettingsScreen
 import id.padel.shared.ui.screens.library.LibraryTab
 import id.padel.shared.ui.screens.onboarding.OnboardingScreen
 import id.padel.shared.ui.screens.progress.ProgressTab
@@ -42,7 +44,7 @@ import id.padel.shared.ui.strings.Strings
 
 /**
  * Root aplikasi: onboarding sekali di awal, lalu TabNavigator Voyager dengan
- * 5 tab (Home/Library/Programs/Progress/Builder) + bottom bar polos
+ * 4 tab (Home/Library/Programs/Progress) + bottom bar polos
  * (ikon + label, tanpa pill indikator).
  */
 @Composable
@@ -57,15 +59,20 @@ fun AppRoot() {
         return
     }
 
-    TabNavigator(HomeTab) { navigator ->
+    TabNavigator(PadelTabs.home) { navigator ->
         LaunchedUrlWatcher()
+        val settingsOpen by HomeNav.settingsOpen.collectAsState()
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            bottomBar = { PadelBottomBar(navigator) },
+            bottomBar = { if (!settingsOpen) PadelBottomBar(navigator) },
         ) { innerPadding ->
             // Konten tab aktif; padding Scaffold diterapkan manual.
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
-                with(navigator.current) { Content() }
+                if (settingsOpen) {
+                    SettingsScreen(onBack = { HomeNav.closeSettings() })
+                } else {
+                    with(navigator.current) { Content() }
+                }
             }
         }
 
@@ -86,13 +93,7 @@ fun AppRoot() {
  */
 @Composable
 private fun PadelBottomBar(navigator: cafe.adriel.voyager.navigator.tab.TabNavigator) {
-    val tabs = listOf(
-        PadelTab({ Strings.tabHome }, PadelIcons.Home) { HomeTab.Content() },
-        PadelTab({ Strings.tabLibrary }, PadelIcons.Library) { LibraryTab.Content() },
-        PadelTab({ Strings.tabPrograms }, PadelIcons.Dumbbell) { ProgramsTab.Content() },
-        PadelTab({ Strings.tabProgress }, PadelIcons.Chart) { ProgressTab.Content() },
-        PadelTab({ Strings.tabBuilder }, PadelIcons.Plus) { BuilderTab.Content() },
-    )
+    val tabs = PadelTabs.all
     val noRipple = remember { MutableInteractionSource() }
 
     Column(

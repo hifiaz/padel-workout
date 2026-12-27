@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -18,57 +19,76 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
+import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import id.padel.shared.data.PadelProgram
 import id.padel.shared.data.padelPrograms
 import id.padel.shared.data.repo.AppLanguage
 import id.padel.shared.data.repo.PlayerLevel
 import id.padel.shared.data.repo.SettingsRepository
+import id.padel.shared.data.repo.WorkoutRepository
+import id.padel.shared.data.repo.WorkoutRecord
+import id.padel.shared.di.appGet
+import id.padel.shared.domain.EntriesCodec
 import id.padel.shared.domain.WorkoutEntry
-import id.padel.shared.ui.builder.BuilderDraft
+import id.padel.shared.ui.components.BallButton
+import id.padel.shared.ui.components.CourtCard
 import id.padel.shared.ui.components.SectionHeader
 import id.padel.shared.ui.navigation.PadelIcons
-import id.padel.shared.ui.navigation.PadelTab
-import id.padel.shared.ui.screens.builder.BuilderTab
+import id.padel.shared.ui.navigation.PadelTabs
+import id.padel.shared.ui.screens.programs.ProgramsNav
+import id.padel.shared.ui.session.SessionController
 import id.padel.shared.ui.strings.Strings
 import id.padel.shared.ui.theme.BallLime
-import id.padel.shared.ui.theme.OnBall
+import kotlinx.coroutines.flow.MutableStateFlow
 
+/**
+ * State navigasi Beranda yang harus terbaca dari AppRoot
+ * (halaman Pengaturan menutupi bottom bar, jadi state-nya di luar tab).
+ */
+object HomeNav {
+    private val _settingsOpen = MutableStateFlow(false)
+    val settingsOpen = _settingsOpen
 
-/** Tab Home: dashboard progres, level, akses cepat, rekomendasi. */
+    fun openSettings() { _settingsOpen.value = true }
+    fun closeSettings() { _settingsOpen.value = false }
+}
+
+/** Tab Beranda: latihan hari ini, lanjutkan, akses cepat, daftar program. */
 object HomeTab : Tab {
 
     override val options: TabOptions
         @Composable get() = TabOptions(index = 0u, title = "Home")
+
     @Composable
-    override fun Content() = HomeContent()
+    override fun Content() = HomeContent(onOpenSettings = { HomeNav.openSettings() })
 }
 
 @Composable
-fun HomeContent() {
-    val settings = remember { id.padel.shared.di.appGet<SettingsRepository>() }
+fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
+    val settings = remember { appGet<SettingsRepository>() }
+    val workouts = remember { appGet<WorkoutRepository>() }
     val navigator = LocalTabNavigator.current
-    val builderTab = PadelTab({ Strings.tabBuilder }, PadelIcons.Plus) { BuilderTab.Content() }
     val level by settings.level.collectAsState()
     val language by settings.language.collectAsState()
+    val records by workouts.workouts().collectAsState(initial = emptyList())
     // Sinkronkan Strings dengan pilihan bahasa yang tersimpan
     LaunchedEffect(language) { Strings.language = language }
     val scroll = rememberScrollState()
@@ -77,107 +97,111 @@ fun HomeContent() {
         Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Identitas: sapaan besar + subjudul net
-        Column {
-            Text(
-                text = greetingForToday(),
-                style = MaterialTheme.typography.headlineMedium,
+        // Header: sapaan + nama app; gerigi → Pengaturan
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = greetingForToday(),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Text(
+                    text = Strings.appName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BallLime,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onOpenSettings),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    PadelIcons.Settings,
+                    contentDescription = Strings.settingsTitle,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
+
+        // Latihan hari ini = program rekomendasi sesuai level; ▶ langsung buka sesi berjalan
+        SectionHeader(Strings.todayWorkout)
+        val recommended = remember(level) { HomeLogic.recommendedFor(level) }
+        TodayCard(
+            program = recommended,
+            onStart = { startFirstSession(recommended) },
+            onSeeAll = { navigator.current = PadelTabs.programs },
+        )
+
+        // Kartu Lanjutkan: riwayat terakhir bila ada
+        val latest = HomeLogic.latestWorkout(records)
+        if (latest != null) {
+            SectionHeader(Strings.resumeTitle)
+            ResumeCard(record = latest, onClick = { startWorkoutRecord(latest) })
+        }
+
+        // Akses cepat: Pustaka & Program
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            QuickCard(
+                title = Strings.quickLibrary,
+                subtitle = Strings.quickLibrarySub(LIBRARY_COUNT),
+                modifier = Modifier.weight(1f),
+                onClick = { navigator.current = PadelTabs.library },
             )
-            Text(
-                text = Strings.appName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = BallLime,
-                fontWeight = FontWeight.SemiBold,
+            QuickCard(
+                title = Strings.quickPrograms,
+                subtitle = Strings.quickProgramsSub(padelPrograms().size),
+                modifier = Modifier.weight(1f),
+                onClick = { navigator.current = PadelTabs.programs },
             )
         }
 
-        // Akses cepat latihan hari ini = program rekomendasi sesuai level
-        SectionHeader(Strings.recommendedProgram)
-        val recommended = remember(level) {
-            val lvId = when (level) {
-                PlayerLevel.BEGINNER -> "Pemula"
-                PlayerLevel.INTERMEDIATE -> "Menengah"
-                PlayerLevel.ADVANCED -> "Lanjut"
-            }
-            padelPrograms().firstOrNull { it.level == lvId }
-                ?: padelPrograms().first()
-        }
-        ProgramCard(recommended, highlighted = true, onClick = {
-            BuilderDraft.setName(programName(recommended))
-            recommended.sessions.firstOrNull()?.exercises?.forEach {
-                BuilderDraft.addOrUpdate(
-                    WorkoutEntry(
-                        exerciseId = it.exerciseId,
-                        sets = it.sets,
-                        repsOrSeconds = it.repsOrSeconds,
-                        restSeconds = it.restSeconds,
-                    ),
-                )
-            }
-            navigator.current = builderTab
-        })
-
-        // Pilih bahasa (Indonesia / English)
-        SectionHeader(Strings.languageSetting)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf(AppLanguage.INDONESIAN, AppLanguage.ENGLISH).forEachIndexed { i, lang ->
-                SegmentedButton(
-                    selected = language == lang,
-                    onClick = { settings.setLanguage(lang) },
-                    shape = SegmentedButtonDefaults.itemShape(i, 2),
-                    label = { Text(if (lang == AppLanguage.INDONESIAN) Strings.languageId else Strings.languageEn) },
-                )
-            }
-        }
-
-        // Pilih level
-        SectionHeader(Strings.chooseLevel)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            PlayerLevel.entries.forEachIndexed { i, lv ->
-                SegmentedButton(
-                    selected = level == lv,
-                    onClick = { settings.setLevel(lv) },
-                    shape = SegmentedButtonDefaults.itemShape(i, PlayerLevel.entries.size),
-                    label = { Text(levelLabel(lv)) },
-                )
-            }
-        }
-
+        // Program Padel: daftar vertikal
         SectionHeader(Strings.programsTitle)
-        // Daftar vertikal (bukan geser samping) — semua program terlihat & mudah diakses
         padelPrograms().forEach { p ->
-            ProgramCard(p, onClick = {
-                BuilderDraft.setName(programName(p))
-                p.sessions.firstOrNull()?.exercises?.forEach {
-                    BuilderDraft.addOrUpdate(
-                        WorkoutEntry(
-                            exerciseId = it.exerciseId,
-                            sets = it.sets,
-                            repsOrSeconds = it.repsOrSeconds,
-                            restSeconds = it.restSeconds,
-                        ),
-                    )
-                }
-                navigator.current = builderTab
+            ProgramRow(p, onClick = {
+                ProgramsNav.open(p.id)
+                navigator.current = PadelTabs.programs
             })
         }
     }
 }
 
+private const val LIBRARY_COUNT = 680
+
+private fun startFirstSession(program: PadelProgram) {
+    val session = program.sessions.firstOrNull() ?: return
+    val sessionName = if (Strings.language == AppLanguage.INDONESIAN) session.nameId else session.nameEn
+    SessionController.start(
+        name = programName(program) + " — " + sessionName,
+        entries = session.exercises.map {
+            WorkoutEntry(
+                exerciseId = it.exerciseId,
+                sets = it.sets,
+                repsOrSeconds = it.repsOrSeconds,
+                restSeconds = it.restSeconds,
+            )
+        },
+    )
+}
+
+private fun startWorkoutRecord(record: WorkoutRecord) {
+    val entries = EntriesCodec.decode(record.entriesJson)
+    if (entries.isNotEmpty()) SessionController.start(record.name, entries)
+}
+
 @Composable
-private fun ProgramCard(
-    program: PadelProgram,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-    onClick: (() -> Unit)? = null,
-) {
+private fun TodayCard(program: PadelProgram, onStart: () -> Unit, onSeeAll: () -> Unit) {
     Card(
-        modifier = modifier.fillMaxWidth().let { m -> if (onClick != null) m.clickable { onClick() } else m },
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (highlighted) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant,
-        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(programName(program), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -187,24 +211,89 @@ private fun ProgramCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (highlighted) {
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(BallLime)
-                            .padding(horizontal = 12.dp, vertical = 5.dp),
-                    ) {
-                        Text(
-                            "▶ " + Strings.startNow,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = OnBall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BallButton(label = "▶ " + Strings.startNow, onClick = onStart)
+                Spacer(Modifier.width(4.dp))
+                TextButton(onClick = onSeeAll) { Text(Strings.seeAllPrograms) }
             }
+        }
+    }
+}
+
+@Composable
+private fun ResumeCard(record: WorkoutRecord, onClick: () -> Unit) {
+    val count = remember(record.entriesJson) { EntriesCodec.decode(record.entriesJson).size }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    Strings.resumeLast(record.name),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "${record.date} · $count ${Strings.exercisesCount}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(BallLime),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("▶", color = id.padel.shared.ui.theme.OnBall, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickCard(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    CourtCard(modifier.clickable(onClick = onClick)) {
+        Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = BallLime)
+        Spacer(Modifier.height(2.dp))
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ProgramRow(program: PadelProgram, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(programName(program), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${program.sessions.size} ${Strings.sessions} · ${program.level}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -220,6 +309,7 @@ internal fun greetingForToday(): String {
 
 /** Jam saat ini (0-23), implementasi per-platform. */
 internal expect fun nowHour24(): Int
+
 internal fun programName(program: PadelProgram): String =
     if (Strings.language == id.padel.shared.data.repo.AppLanguage.INDONESIAN) {
         program.nameId
