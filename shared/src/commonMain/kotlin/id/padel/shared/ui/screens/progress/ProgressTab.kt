@@ -39,6 +39,9 @@ import id.padel.shared.ui.components.StatTile
 import id.padel.shared.ui.screens.builder.BuilderEditor
 import id.padel.shared.ui.screens.builder.SavedWorkoutCard
 import id.padel.shared.ui.session.SessionController
+import id.padel.shared.domain.StreakLogic
+import id.padel.shared.ui.components.StreakHeatmap
+import id.padel.shared.ui.screens.builder.todayIso
 import id.padel.shared.ui.strings.Strings
 import kotlinx.coroutines.flow.combine
 
@@ -93,6 +96,18 @@ object ProgressTab {
                     ) {
                         StatTile(records.size.toString(), Strings.progressWorkouts)
                         StatTile(formatMinutes(totalSeconds), Strings.progressMinutes)
+                    }
+                }
+
+                // Kalender streak 30 hari
+                item(key = "streak") {
+                    val today = todayIso()
+                    val summary = remember(records, today) { StreakLogic.summarize(records.map { it.date }, today) }
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
+                    ) {
+                        StreakHeatmap(summary)
                     }
                 }
 

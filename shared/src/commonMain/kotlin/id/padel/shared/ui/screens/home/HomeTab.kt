@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
+import id.padel.shared.data.DailyTips
 import id.padel.shared.data.PadelProgram
 import id.padel.shared.data.padelPrograms
 import id.padel.shared.data.repo.AppLanguage
@@ -56,6 +57,10 @@ import id.padel.shared.ui.navigation.PadelIcons
 import id.padel.shared.ui.navigation.PadelTabs
 import id.padel.shared.ui.screens.programs.ProgramsNav
 import id.padel.shared.ui.session.SessionController
+import id.padel.shared.domain.StreakLogic
+import id.padel.shared.ui.components.StreakCard
+import id.padel.shared.ui.components.TipCard
+import id.padel.shared.ui.screens.builder.todayIso
 import id.padel.shared.ui.strings.Strings
 import id.padel.shared.ui.theme.BallLime
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -131,12 +136,19 @@ fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
             }
         }
 
-        // Latihan hari ini = program rekomendasi sesuai level; ▶ langsung buka sesi berjalan
+        // Streak harian
+        val today = todayIso()
+        val streak = remember(records, today) { StreakLogic.summarize(records.map { it.date }, today) }
+        StreakCard(streak, Modifier.padding(bottom = 4.dp))
+
+        // Latihan hari ini = program rekomendasi sesuai level; ▶ lanjut hari ke-N
         SectionHeader(Strings.todayWorkout)
         val recommended = remember(level) { HomeLogic.recommendedFor(level) }
+        val next = remember(recommended, records) { HomeLogic.nextSession(recommended, records) }
         TodayCard(
             program = recommended,
-            onStart = { startProgramSession(recommended) },
+            next = next,
+            onStart = { startProgramSession(recommended, next.sessionIndex) },
             onSeeAll = { navigator.current = PadelTabs.programs },
         )
 
@@ -146,6 +158,13 @@ fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
             SectionHeader(Strings.resumeTitle)
             ResumeCard(record = latest, onClick = { startWorkoutRecord(latest) })
         }
+
+        // Tips harian
+        TipCard(
+            tip = DailyTips.tipFor(today),
+            indonesian = Strings.language == AppLanguage.INDONESIAN,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
 
         // Akses cepat: Pustaka & Program
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -209,7 +228,7 @@ private fun startWorkoutRecord(record: WorkoutRecord) {
 }
 
 @Composable
-private fun TodayCard(program: PadelProgram, onStart: () -> Unit, onSeeAll: () -> Unit) {
+private fun TodayCard(program: PadelProgram, next: NextSession, onStart: () -> Unit, onSeeAll: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -225,7 +244,8 @@ private fun TodayCard(program: PadelProgram, onStart: () -> Unit, onSeeAll: () -
             )
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BallButton(label = "▶ " + Strings.startNow, onClick = onStart)
+                val startLabel = if (next.dayNumber <= 1) Strings.startNow else Strings.continueDay(next.dayNumber)
+                BallButton(label = "▶ " + startLabel, onClick = onStart)
                 Spacer(Modifier.width(4.dp))
                 TextButton(onClick = onSeeAll) { Text(Strings.seeAllPrograms) }
             }

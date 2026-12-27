@@ -250,6 +250,8 @@ object Strings {
     val settingsOk: String get() = id("OK", "OK")
     fun streakDays(n: Int): String = id("$n-day streak", "$n hari berturut-turut")
     val streakStart: String get() = id("Start today", "Mulai hari ini")
+    val streakDayDone: String get() = id("Today's session is done — nice!", "Sesi hari ini sudah selesai — mantap!")
+    val streakKeepGoing: String get() = id("Train today to keep it going.", "Latihan hari ini agar tetap berlanjut.")
     val streakNoHistory: String get() = id("Train today to start a streak", "Latihan hari ini untuk mulai streak")
     val tipToday: String get() = id("TODAY'S TIP", "TIP HARI INI")
     fun continueDay(n: Int): String = id("Continue day $n", "Lanjut hari ke-$n")
