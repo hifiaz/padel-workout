@@ -17,7 +17,6 @@ object Strings {
     val tabLibrary: String get() = id("Library", "Pustaka")
     val tabPrograms: String get() = id("Programs", "Program")
     val tabProgress: String get() = id("Progress", "Progres")
-    val tabBuilder: String get() = id("Builder", "Buat")
 
     // Home
     val appName: String get() = id("Padel Workout", "Padel Workout")
