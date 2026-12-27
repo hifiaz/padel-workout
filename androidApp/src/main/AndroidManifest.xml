@@ -4,6 +4,8 @@
 
     <!-- WebView fallback pemain 3D -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pengingat harian lokal (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- AAR pemain menuntut API 31; aplikasi jalan di 26+ dengan fallback web
          (guard Build.VERSION.SDK_INT di ThreeDPlayer.android). -->
@@ -24,5 +26,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name="id.padel.shared.ui.platform.ReminderReceiver"
+            android:exported="false" />
     </application>
 </manifest>

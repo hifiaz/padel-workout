@@ -235,6 +235,23 @@ object Strings {
     fun quickLibrarySub(n: Int): String = id("$n exercises", "$n latihan")
     fun quickProgramsSub(n: Int): String = id("$n programs", "$n program")
 
+    // Pengingat harian & kebiasaan
+    val reminderSection: String get() = id("Daily reminder", "Pengingat harian")
+    val reminderEnable: String get() = id("Remind me every day", "Ingatkan saya setiap hari")
+    val reminderTimeLabel: String get() = id("Time", "Jam")
+    val reminderNotifTitle: String get() = id("Time to train", "Waktunya latihan")
+    val reminderNotifBody: String get() = id("Your padel workout is ready — 4 minutes.", "Latihan padelmu siap — 4 menit.")
+    private fun pad2(n: Int): String = if (n < 10) "0$n" else "$n"
+    fun reminderAt(hour: Int, minute: Int): String =
+        id("At " + pad2(hour) + ":" + pad2(minute), "Pukul " + pad2(hour) + ":" + pad2(minute))
+    fun streakDays(n: Int): String = id("$n-day streak", "$n hari berturut-turut")
+    val streakStart: String get() = id("Start today", "Mulai hari ini")
+    val streakNoHistory: String get() = id("Train today to start a streak", "Latihan hari ini untuk mulai streak")
+    val tipToday: String get() = id("TODAY'S TIP", "TIP HARI INI")
+    fun continueDay(n: Int): String = id("Continue day $n", "Lanjut hari ke-$n")
+    val streakHeatTitle: String get() = id("Last 30 days", "30 hari terakhir")
+    fun streakLongest(n: Int): String = id("Longest: $n days", "Terpanjang: $n hari")
+
     // Latihan Saya (Progres)
     val myWorkoutsTitle: String get() = id("My workouts", "Latihan Saya")
     val newWorkout: String get() = id("＋  New workout", "＋  Buat latihan baru")
