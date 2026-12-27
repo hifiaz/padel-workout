@@ -32,6 +32,9 @@ class RunningSession(
     /** Index teramati (untuk Compose collectAsState). */
     val indexFlow: StateFlow<Int> = _index.asStateFlow()
 
+    /** Status selesai teramati (untuk Compose collectAsState). */
+    val finishedFlow: StateFlow<Boolean> = _finished.asStateFlow()
+
     fun completeCurrent() = advance()
     fun skipCurrent() = advance()
 

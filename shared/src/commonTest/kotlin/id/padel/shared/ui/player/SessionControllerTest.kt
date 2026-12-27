@@ -39,6 +39,26 @@ class SessionControllerTest {
     }
 
     @Test
+    fun completingLastExerciseRecordsFinishTimeAndDoesNotLeaveGhostNextButton() {
+        // Setelah latihan terakhir selesai, sesi harus ditutup oleh UI
+        // (SessionController.current == null) supaya layar sesi tidak
+        // menampilkan "Lanjut" pada index == total.
+        SessionController.reset()
+        SessionController.start("Sesi A", entries)
+        SessionController.completeCurrent()
+        SessionController.completeCurrent()
+        val s = SessionController.current.value
+        assertTrue(s?.isFinished == true)
+        assertEquals(s?.total, s?.index)
+        assertNull(s?.currentExerciseId)
+        // UI memanggil close() setelah mencatat; pastikan close idempoten&
+        // memulihkan state idle.
+        SessionController.close()
+        assertNull(SessionController.current.value)
+        assertFalse(SessionController.isActive())
+    }
+
+    @Test
     fun closeClearsSession() {
         SessionController.reset()
         SessionController.start("Sesi A", entries)

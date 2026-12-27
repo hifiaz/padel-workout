@@ -29,6 +29,19 @@ object SessionController {
     fun skipCurrent() { _current.value?.skipCurrent() }
     fun close() { _current.value = null }
 
+    /**
+     * Dipanggil UI saat sesi mencapai latihan terakhir.
+     * Jika sesi sudah selesai: kembalikan sesi (untuk dicatat ke Progres)
+     * DAN tutup state global agar layar sesi tidak tertinggal
+     * (sebelumnya tombol "Lanjut ▶" nyangkut di index == total).
+     */
+    fun finishIfDone(): RunningSession? {
+        val s = _current.value ?: return null
+        if (!s.isFinished) return null
+        _current.value = null
+        return s
+    }
+
     /** Hanya untuk test. */
     fun reset() { _current.value = null }
 }

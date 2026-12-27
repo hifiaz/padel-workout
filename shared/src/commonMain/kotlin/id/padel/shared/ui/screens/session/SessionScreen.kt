@@ -62,26 +62,34 @@ fun SessionScreen(exit: () -> Unit) {
     val workouts = remember { appKoin().get<WorkoutRepository>() }
 
     val index by s.indexFlow.collectAsState()
+    val finished by s.finishedFlow.collectAsState()
     var exercise by remember(s.currentExerciseId) { mutableStateOf<Exercise?>(null) }
     LaunchedEffect(s.currentExerciseId) {
         exercise = s.currentExerciseId?.let { catalog.getById(it) }
     }
-    // Catat ke Progres tepat sekali ketika sesi selesai.
-    LaunchedEffect(s.isFinished) {
-        if (s.isFinished) {
+    // Sesi selesai = latihan terakhir sudah dikerjakan.
+    val done = finished || s.isFinished
+    // Catat ke Progres tepat sekali ketika sesi selesai, lalu tutup sesi
+    // (finishIfDone) supaya layar sesi tidak tertinggal dengan tombol "Lanjut".
+    LaunchedEffect(done) {
+        if (done) {
+            val finishedSession = SessionController.finishIfDone() ?: s
             runCatching {
                 workouts.addWorkout(
-                    name = s.name,
+                    name = finishedSession.name,
                     dateIso = todayIso(),
                     programId = null,
                     source = "session",
-                    entriesJson = EntriesCodec.encode(s.entries),
-                    totalSeconds = s.totalSeconds,
+                    entriesJson = EntriesCodec.encode(finishedSession.entries),
+                    totalSeconds = finishedSession.totalSeconds,
                 )
             }
             exit()
         }
     }
+    // Sesi selesai tidak dirender (mencegah frame terakhir menampilkan
+    // "Lanjut ▶" pada index == total).
+    if (done) return
 
     val current = s.current
     val ex = exercise
