@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Ikon vektor 24dp kustom (tanpa material-icons-extended — tak stabil di CMP 1.13).
@@ -184,10 +187,10 @@ object PadelIcons {
                 val inner = 8.6f
                 val hole = 3.4f
                 for (i in 0 until 16) {
-                    val angle = Math.PI.toFloat() * i / 8f - Math.PI.toFloat() / 16f
+                    val angle = PI.toFloat() * i / 8f - PI.toFloat() / 16f
                     val r = if (i % 2 == 0) outer else inner
-                    val x = 12f + r * kotlin.math.cos(angle)
-                    val y = 12f + r * kotlin.math.sin(angle)
+                    val x = 12f + r * cos(angle)
+                    val y = 12f + r * sin(angle)
                     if (i == 0) moveTo(x, y) else lineTo(x, y)
                 }
                 close()
