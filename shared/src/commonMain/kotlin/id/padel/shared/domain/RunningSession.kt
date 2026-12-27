@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class RunningSession(
     val name: String,
     val entries: List<WorkoutEntry>,
+    val programId: String? = null,
 ) {
     private val _index = MutableStateFlow(0)
     private val _completed = MutableStateFlow(0)

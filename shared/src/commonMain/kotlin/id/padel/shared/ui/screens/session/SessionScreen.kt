@@ -78,7 +78,7 @@ fun SessionScreen(exit: () -> Unit) {
                 workouts.addWorkout(
                     name = finishedSession.name,
                     dateIso = todayIso(),
-                    programId = null,
+                    programId = finishedSession.programId,
                     source = "session",
                     entriesJson = EntriesCodec.encode(finishedSession.entries),
                     totalSeconds = finishedSession.totalSeconds,

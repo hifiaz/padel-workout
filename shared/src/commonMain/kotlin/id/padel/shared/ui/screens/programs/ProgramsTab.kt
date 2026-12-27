@@ -192,6 +192,7 @@ private fun ProgramDetail(program: PadelProgram, onBack: () -> Unit) {
                                     restSeconds = it.restSeconds,
                                 )
                             },
+                            programId = program.id,
                         )
                     })
                 }

@@ -136,7 +136,7 @@ fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
         val recommended = remember(level) { HomeLogic.recommendedFor(level) }
         TodayCard(
             program = recommended,
-            onStart = { startFirstSession(recommended) },
+            onStart = { startProgramSession(recommended) },
             onSeeAll = { navigator.current = PadelTabs.programs },
         )
 
@@ -186,8 +186,8 @@ fun HomeContent(onOpenSettings: () -> Unit = { HomeNav.openSettings() }) {
 
 private const val LIBRARY_COUNT = 680
 
-private fun startFirstSession(program: PadelProgram) {
-    val session = program.sessions.firstOrNull() ?: return
+private fun startProgramSession(program: PadelProgram, sessionIndex: Int = 0) {
+    val session = program.sessions.getOrNull(sessionIndex) ?: program.sessions.firstOrNull() ?: return
     val sessionName = if (Strings.language == AppLanguage.INDONESIAN) session.nameId else session.nameEn
     SessionController.start(
         name = programName(program) + " — " + sessionName,
@@ -199,12 +199,13 @@ private fun startFirstSession(program: PadelProgram) {
                 restSeconds = it.restSeconds,
             )
         },
+        programId = program.id,
     )
 }
 
 private fun startWorkoutRecord(record: WorkoutRecord) {
     val entries = EntriesCodec.decode(record.entriesJson)
-    if (entries.isNotEmpty()) SessionController.start(record.name, entries)
+    if (entries.isNotEmpty()) SessionController.start(record.name, entries, record.programId)
 }
 
 @Composable

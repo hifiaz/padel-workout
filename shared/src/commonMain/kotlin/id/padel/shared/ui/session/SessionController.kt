@@ -20,9 +20,9 @@ object SessionController {
     fun isActive(): Boolean = _current.value != null
 
     /** Mulai sesi baru dari daftar entry (Program / workout tersimpan). */
-    fun start(name: String, entries: List<WorkoutEntry>) {
+    fun start(name: String, entries: List<WorkoutEntry>, programId: String? = null) {
         if (entries.isEmpty()) return
-        _current.value = RunningSession(name, entries)
+        _current.value = RunningSession(name, entries, programId)
     }
 
     fun completeCurrent() { _current.value?.completeCurrent() }
